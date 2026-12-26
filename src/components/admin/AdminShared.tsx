@@ -100,7 +100,7 @@ export function StatusBanner({
   return (
     <div
       role="alert"
-      className="flex items-center gap-2 rounded-xl border border-red-700/20 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-800"
+      className="flex items-center gap-2 rounded-xl border border-crimson/30 bg-crimson-soft px-4 py-2.5 text-xs font-semibold text-crimson"
     >
       <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{message}</span>

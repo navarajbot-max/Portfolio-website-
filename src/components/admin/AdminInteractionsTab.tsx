@@ -21,9 +21,9 @@ import { AdminCard, FieldLabel, INPUT_CLS, SaveButton, StatusBanner, TEXTAREA_CL
 
 const STATUS_STYLES: Record<InquiryStatus, string> = {
   new: 'bg-gold-soft text-gold-btn border-gold/40',
-  in_review: 'bg-amber-50 text-amber-800 border-amber-200',
+  in_review: 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300',
   replied: 'bg-emerald-deep/10 text-emerald-deep border-emerald-deep/20',
-  archived: 'bg-stone-100 text-stone-600 border-stone-200',
+  archived: 'bg-slate-band text-text-secondary border-border-subtle',
 };
 
 const STATUS_LABELS: Record<InquiryStatus, string> = {

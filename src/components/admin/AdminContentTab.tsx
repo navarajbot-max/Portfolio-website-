@@ -2,6 +2,7 @@ import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSiteData } from '../../context/SiteDataContext';
 import {
+  DEFAULT_MANAGED_PROJECTS,
   DEFAULT_PROFILE_DATA,
   deleteCertification,
   deleteProject,
@@ -159,8 +160,11 @@ export default function AdminContentTab() {
   };
 
   const handleSaveProject = async (project: ManagedProject) => {
+    const fallbackThumbnail =
+      DEFAULT_MANAGED_PROJECTS.find((p) => p.id === project.id)?.thumbnail ||
+      '/src/assets/images/project_knowledge_portal_1798190502298.jpg';
     const persistedThumbnail = project.thumbnail.startsWith('data:image/')
-      ? '/src/assets/images/project_knowledge_portal_1798190502298.jpg'
+      ? fallbackThumbnail
       : project.thumbnail;
     if (!isSafeUrl(project.liveUrl) || !isSafeUrl(project.repoUrl)) {
       setFeedback({
@@ -704,7 +708,7 @@ export default function AdminContentTab() {
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         project.published
                           ? 'bg-emerald-deep/10 text-emerald-deep'
-                          : 'bg-stone-200 text-stone-600'
+                          : 'bg-slate-band text-text-secondary border border-border-subtle'
                       }`}
                     >
                       {project.published ? 'Published' : 'Draft'}

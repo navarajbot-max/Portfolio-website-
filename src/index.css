@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   /* Typography: Poppins for English + Noto Sans Devanagari for Nepali */
@@ -63,6 +64,7 @@
   --color-emerald-deep: #15407e;
   --color-emerald-rich: #1e56aa;
   --color-gold-soft: rgba(220, 20, 60, 0.18);
+  --color-crimson-soft: rgba(220, 20, 60, 0.18);
   --color-nepal-crimson-soft: rgba(220, 20, 60, 0.18);
   --color-nepal-blue-soft: rgba(37, 99, 235, 0.2);
 
@@ -72,6 +74,27 @@
 }
 
 /* Ensure accent text remains WCAG AA crisp on dark midnight surfaces */
+[data-theme="dark"] .text-navy {
+  color: var(--color-text-primary);
+}
+[data-theme="dark"] .hover\:text-navy:hover {
+  color: #a8d2ff;
+}
+[data-theme="dark"] .bg-navy\/8 {
+  background-color: rgba(142, 194, 255, 0.14);
+}
+[data-theme="dark"] .border-navy\/20 {
+  border-color: var(--color-border-subtle);
+}
+[data-theme="dark"] .hover\:border-navy:hover {
+  border-color: #8ec2ff;
+}
+[data-theme="dark"] .text-crimson {
+  color: #ff7a92;
+}
+[data-theme="dark"] .hover\:text-crimson:hover {
+  color: #ffa3b3;
+}
 [data-theme="dark"] .text-emerald-deep {
   color: #8ec2ff;
 }

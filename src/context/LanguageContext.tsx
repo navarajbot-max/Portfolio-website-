@@ -34,6 +34,32 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+function deepMergeBundle<T>(base: T, override: unknown): T {
+  if (!override || typeof override !== 'object' || Array.isArray(override)) {
+    return base;
+  }
+  if (Array.isArray(base)) {
+    return base;
+  }
+  const result = { ...(base as Record<string, unknown>) };
+  const patch = override as Record<string, unknown>;
+  for (const key of Object.keys(result)) {
+    const baseVal = result[key];
+    const patchVal = patch[key];
+    if (patchVal === undefined || patchVal === null) continue;
+    if (Array.isArray(baseVal)) {
+      if (Array.isArray(patchVal) && patchVal.length > 0) {
+        result[key] = patchVal;
+      }
+    } else if (typeof baseVal === 'object' && baseVal !== null) {
+      result[key] = deepMergeBundle(baseVal, patchVal);
+    } else if (typeof patchVal === typeof baseVal) {
+      result[key] = patchVal;
+    }
+  }
+  return result as T;
+}
+
 function detectBrowserLanguage(): string | null {
   if (typeof navigator === 'undefined') return null;
   const preferred = navigator.languages?.[0] || navigator.language || '';
@@ -107,7 +133,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           setCurrentLabel(customName);
           setShortCode(customName.slice(0, 2).toUpperCase());
           setIsRtl(Boolean(parsed.isRtl));
-          setBundle(parsed.bundle);
+          setBundle(deepMergeBundle(ENGLISH_BUNDLE, parsed.bundle));
           applyDocumentDirection('auto', Boolean(parsed.isRtl));
           return;
         }
@@ -158,7 +184,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           setCurrentLabel(cleaned);
           setShortCode(cleaned.slice(0, 2).toUpperCase());
           setIsRtl(Boolean(parsed.isRtl));
-          setBundle(parsed.bundle);
+          setBundle(deepMergeBundle(ENGLISH_BUNDLE, parsed.bundle));
           setIsAutoDetected(false);
           setTranslationError(null);
           applyDocumentDirection('auto', Boolean(parsed.isRtl));
@@ -187,7 +213,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           throw new Error(data?.error || 'Translation request failed.');
         }
 
-        const translatedBundle = data.bundle as TranslationBundle;
+        const translatedBundle = deepMergeBundle(ENGLISH_BUNDLE, data.bundle);
         const rtlFlag = Boolean(data.isRtl);
 
         setCurrentCode(`custom:${cleaned}`);

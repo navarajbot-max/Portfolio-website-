@@ -680,7 +680,6 @@ export async function logAssistantInteraction(input: {
   language: string;
 }): Promise<void> {
   const id = createSafeDocId('chat');
-  const path = `assistantInteractions/${id}`;
   try {
     await setDoc(doc(db, 'assistantInteractions', id), {
       question: sanitizeText(input.question, LIMITS.questionMax),
