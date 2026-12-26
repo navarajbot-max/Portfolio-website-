@@ -25,7 +25,12 @@ export default function ServicesSection() {
 
   return (
     <>
-      <WaveDivider fromColor="#FFFFFF" toColor="#F4F7FB" accent heightClass="h-10 sm:h-14 md:h-16" />
+      <WaveDivider
+        fromColor="var(--color-surface)"
+        toColor="var(--color-slate-band)"
+        accent
+        heightClass="h-10 sm:h-14 md:h-16"
+      />
 
       <section
         id="services"
@@ -120,7 +125,12 @@ export default function ServicesSection() {
         </div>
       </section>
 
-      <WaveDivider fromColor="#F4F7FB" toColor="#FFFFFF" flip heightClass="h-10 sm:h-14 md:h-16" />
+      <WaveDivider
+        fromColor="var(--color-slate-band)"
+        toColor="var(--color-surface)"
+        flip
+        heightClass="h-10 sm:h-14 md:h-16"
+      />
     </>
   );
 }

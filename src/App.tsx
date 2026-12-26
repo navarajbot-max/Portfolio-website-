@@ -21,6 +21,7 @@ import ServicesSection from './components/ServicesSection';
 import StatsStrip from './components/StatsStrip';
 import { LanguageProvider } from './context/LanguageContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { type ProjectCaseStudy } from './data/siteContent';
 
 const SECTION_IDS = ['top', 'initiatives', 'about', 'projects', 'services', 'credentials', 'contact'];
@@ -132,13 +133,15 @@ function PortfolioShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <SiteDataProvider>
-          <MotionConfig reducedMotion="user">
-            <PortfolioShell />
-          </MotionConfig>
-        </SiteDataProvider>
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <SiteDataProvider>
+            <MotionConfig reducedMotion="user">
+              <PortfolioShell />
+            </MotionConfig>
+          </SiteDataProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

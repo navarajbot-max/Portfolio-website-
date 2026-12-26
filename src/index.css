@@ -49,12 +49,53 @@
   --shadow-floating: 0 16px 40px -10px rgba(11, 29, 58, 0.36), 0 4px 12px rgba(0, 56, 147, 0.16);
 }
 
+/* Dark Mode Palette Overrides (Deep Himalayan Midnight Theme via CSS Variables) */
+[data-theme="dark"] {
+  --color-surface: #0a1628;
+  --color-slate-band: #10213b;
+  --color-border-subtle: #1e3557;
+  --color-text-primary: #f1f5fb;
+  --color-text-secondary: #c2cfe2;
+  --color-text-muted: #93a8c7;
+
+  --color-espresso: #f1f5fb;
+  --color-espresso-soft: #d5e0ef;
+  --color-emerald-deep: #15407e;
+  --color-emerald-rich: #1e56aa;
+  --color-gold-soft: rgba(220, 20, 60, 0.18);
+  --color-nepal-crimson-soft: rgba(220, 20, 60, 0.18);
+  --color-nepal-blue-soft: rgba(37, 99, 235, 0.2);
+
+  --shadow-card: 0 4px 14px rgba(2, 8, 20, 0.42), 0 14px 34px -14px rgba(0, 20, 56, 0.58);
+  --shadow-card-hover: 0 12px 28px rgba(2, 8, 20, 0.55), 0 24px 46px -14px rgba(220, 20, 60, 0.28);
+  --shadow-floating: 0 18px 44px -10px rgba(2, 8, 20, 0.7), 0 4px 14px rgba(0, 56, 147, 0.28);
+}
+
+/* Ensure accent text remains WCAG AA crisp on dark midnight surfaces */
+[data-theme="dark"] .text-emerald-deep {
+  color: #8ec2ff;
+}
+[data-theme="dark"] .hover\:text-emerald-deep:hover,
+[data-theme="dark"] .group:hover .group-hover\:text-emerald-deep {
+  color: #a8d2ff;
+}
+[data-theme="dark"] .text-gold-btn {
+  color: #ff7a92;
+}
+[data-theme="dark"] .hover\:text-gold-hover:hover {
+  color: #ffa3b3;
+}
+[data-theme="dark"] .bg-emerald-deep\/10 {
+  background-color: rgba(142, 194, 255, 0.14);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
+    transition: background-color 220ms ease, color 220ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -64,6 +105,7 @@
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     line-height: 1.65;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   h1, h2, h3, h4 {

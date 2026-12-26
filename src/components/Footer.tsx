@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowUp, Github, Linkedin, Lock, Mail } from 'lucide-react';
+import { Github, Linkedin, Lock, Mail } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import NBLogo from './NBLogo';
@@ -25,19 +25,12 @@ export default function Footer({ onOpenAdmin }: FooterProps) {
         ? 'आधुनिक वेब प्लेटफर्म, स्केलेबल ब्याकेन्ड र व्यावहारिक एआई प्रणालीहरू निर्माण गर्दै।'
         : 'AI Software Engineer & Web Developer crafting fast, resilient web platforms and intelligent software systems.';
 
-  const handleBackToTop = () => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-  };
-
   return (
     <div className="relative">
       {/* 3-Layer Wave Transition into Deep Navy Footer */}
       <div
         aria-hidden="true"
-        className="relative -mb-px w-full overflow-hidden bg-white leading-none"
+        className="relative -mb-px w-full overflow-hidden bg-surface leading-none"
       >
         <svg
           viewBox="0 0 1440 100"
@@ -220,20 +213,6 @@ export default function Footer({ onOpenAdmin }: FooterProps) {
                 </button>
               </div>
             </div>
-
-            <motion.button
-              type="button"
-              onClick={handleBackToTop}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.96 }}
-              className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-[#FFD5DC] transition-colors hover:border-[#DC143C]/60 hover:bg-white/10 hover:text-white cursor-pointer"
-            >
-              {isNepali ? 'माथि जानुहोस्' : 'Back to top'}
-              <ArrowUp
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-1"
-                aria-hidden="true"
-              />
-            </motion.button>
           </motion.div>
         </div>
       </footer>

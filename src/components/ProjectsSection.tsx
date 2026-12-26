@@ -96,7 +96,7 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
             </p>
             <h2
               id="projects-heading"
-              className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1D3A] sm:text-4xl"
+              className="mt-3 text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl"
             >
               {t.projects.heading}
             </h2>

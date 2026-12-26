@@ -29,10 +29,10 @@ export default function NepalWaveDivider({ flip = false }: { flip?: boolean }) {
           fill="#DC143C"
         />
 
-        {/* Layer 3: Pure White (#FFFFFF) Base */}
+        {/* Layer 3: Theme Surface Base */}
         <path
           d="M0,96 C260,124 520,56 800,98 C1080,136 1280,68 1440,98 L1440,128 L0,128 Z"
-          fill="#FFFFFF"
+          fill="var(--color-surface)"
         />
       </svg>
     </div>

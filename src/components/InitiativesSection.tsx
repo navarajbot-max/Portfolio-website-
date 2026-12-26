@@ -177,7 +177,7 @@ export default function InitiativesSection() {
     <section
       id="initiatives"
       aria-labelledby="initiatives-heading"
-      className="bg-white py-16 sm:py-24"
+      className="bg-surface py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <motion.div
@@ -192,13 +192,13 @@ export default function InitiativesSection() {
           </p>
           <h2
             id="initiatives-heading"
-            className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1D3A] sm:text-4xl"
+            className="mt-3 text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl"
           >
             {isNepali
               ? 'कोर इन्जिनियरिङ स्तम्भहरू'
               : 'Core Engineering Pillars'}
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-[#43556F]">
+          <p className="mt-3 text-base leading-relaxed text-text-secondary">
             {isNepali
               ? 'एआई प्रणाली, फुल-स्ट्याक वेब आर्किटेक्चर, क्लाउड पूर्वाधार र ओपन सोर्स अनुसन्धानमा आधारित व्यावहारिक समाधानहरू।'
               : 'Core disciplines spanning applied intelligence, full-stack architecture, cloud infrastructure, and open-source engineering.'}

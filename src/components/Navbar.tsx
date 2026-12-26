@@ -1,9 +1,11 @@
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { ArrowLeft, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import NBLogo from './NBLogo';
+import ThemeToggle from './ThemeToggle';
 
 interface NavbarProps {
   activeSection: string;
@@ -13,8 +15,10 @@ const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 
 export default function Navbar({ activeSection }: NavbarProps) {
   const { currentCode } = useLanguage();
+  const { theme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isDarkHeader = !scrolled || theme === 'dark';
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -35,6 +39,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
 
   const brandText = isNepali ? 'नवराज बोट' : 'Navaraj Bot';
   const hireLabel = isNepali ? 'सम्पर्क गर्नुहोस्' : 'Hire Me';
+  const backLabel = isNepali ? 'फर्कनुहोस्' : 'Back';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -59,21 +64,43 @@ export default function Navbar({ activeSection }: NavbarProps) {
       transition={{ duration: 0.45, ease: EASE_SMOOTH }}
       className={`sticky top-0 z-40 w-full transition-colors duration-300 ${
         scrolled
-          ? 'bg-white/95 text-[#0B1D3A] shadow-[0_2px_18px_-6px_rgba(11,29,58,0.14)] backdrop-blur-md'
+          ? 'bg-surface/95 text-text-primary shadow-[0_2px_18px_-6px_rgba(11,29,58,0.16)] border-b border-border-subtle/70 backdrop-blur-md'
           : 'bg-[#0B1D3A] text-white'
       }`}
     >
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
-        {/* Left Zone: Personal Monogram & Wordmark */}
-        <a
-          href="#top"
-          className={`inline-flex min-h-[44px] items-center gap-2.5 text-base font-extrabold tracking-tight whitespace-nowrap shrink-0 transition-colors sm:text-lg ${
-            scrolled ? 'text-[#0B1D3A] hover:text-[#003893]' : 'text-white hover:text-[#FFD5DC]'
-          }`}
-        >
-          <NBLogo size="sm" />
-          <span>{brandText}</span>
-        </a>
+      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:gap-6 sm:px-8 lg:px-10">
+        {/* Left Zone: Sticky Top-Left Back Button + Personal Monogram & Wordmark */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => window.history.back()}
+            aria-label={backLabel}
+            title={backLabel}
+            className={`group inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:px-3 ${
+              isDarkHeader
+                ? 'border-white/20 bg-white/10 text-white hover:border-white/40 hover:bg-white/20'
+                : 'border-border-subtle bg-slate-band text-text-primary hover:border-emerald-deep/40 hover:bg-gold-soft hover:text-emerald-deep'
+            }`}
+          >
+            <ArrowLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">{backLabel}</span>
+          </button>
+
+          <a
+            href="#top"
+            className={`inline-flex min-h-[44px] items-center gap-2.5 text-base font-extrabold tracking-tight whitespace-nowrap shrink-0 transition-colors sm:text-lg ${
+              isDarkHeader
+                ? 'text-white hover:text-[#FFD5DC]'
+                : 'text-text-primary hover:text-emerald-deep'
+            }`}
+          >
+            <NBLogo size="sm" />
+            <span>{brandText}</span>
+          </a>
+        </div>
 
         {/* Center Zone: 5 Primary Navigation Links */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
@@ -85,13 +112,13 @@ export default function Navbar({ activeSection }: NavbarProps) {
                 key={link.id}
                 href={link.href}
                 className={`group relative py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                  scrolled
+                  isDarkHeader
                     ? isActive
-                      ? 'text-[#003893]'
-                      : 'text-[#43556F] hover:text-[#0B1D3A]'
-                    : isActive
                       ? 'text-white'
                       : 'text-slate-200 hover:text-white'
+                    : isActive
+                      ? 'text-emerald-deep'
+                      : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {link.label}
@@ -113,10 +140,12 @@ export default function Navbar({ activeSection }: NavbarProps) {
           })}
         </nav>
 
-        {/* Right Zone: Language Switcher + Crimson Hire Me CTA + Mobile Hamburger */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right Zone: Theme Toggle + Language Switcher + Crimson Hire Me CTA + Mobile Hamburger */}
+        <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
+          <ThemeToggle darkSurface={isDarkHeader} />
+
           <div className="hidden sm:block">
-            <LanguageSwitcher darkSurface={!scrolled} />
+            <LanguageSwitcher darkSurface={isDarkHeader} />
           </div>
 
           <motion.a
@@ -136,9 +165,9 @@ export default function Navbar({ activeSection }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors lg:hidden cursor-pointer ${
-              scrolled
-                ? 'text-[#0B1D3A] hover:bg-[#F4F7FB]'
-                : 'text-white hover:bg-white/12'
+              isDarkHeader
+                ? 'text-white hover:bg-white/12'
+                : 'text-text-primary hover:bg-slate-band'
             }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -185,7 +214,8 @@ export default function Navbar({ activeSection }: NavbarProps) {
                 );
               })}
 
-              <div className="mt-4">
+              <div className="mt-4 flex flex-col gap-2.5">
+                <ThemeToggle darkSurface mobile />
                 <LanguageSwitcher darkSurface mobile />
               </div>
 
