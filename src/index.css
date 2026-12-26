@@ -1,0 +1,340 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography: Poppins for English + Noto Sans Devanagari for Nepali */
+  --font-sans: "Poppins", "Noto Sans Devanagari", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Noto Sans Devanagari", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Nepal National & Himalayan Palette */
+  --color-himalaya-navy: #0b1d3a;
+  --color-himalaya-mid: #1d3f6e;
+  --color-himalaya-sky: #6b93b8;
+  --color-nepal-crimson: #dc143c;
+  --color-nepal-crimson-dark: #b01030;
+  --color-nepal-crimson-soft: #fdecef;
+  --color-nepal-blue: #003893;
+  --color-nepal-blue-dark: #00286b;
+  --color-nepal-blue-soft: #eaf0fa;
+
+  /* Harmonized semantic aliases used across existing components & admin panel */
+  --color-emerald-deep: #0b1d3a;
+  --color-emerald-rich: #003893;
+  --color-emerald-dark: #071429;
+  --color-espresso: #0b1d3a;
+  --color-espresso-soft: #1f3251;
+  --color-gold: #dc143c;
+  --color-gold-btn: #dc143c;
+  --color-gold-hover: #b01030;
+  --color-gold-light: #ffd5dc;
+  --color-gold-soft: #fdecef;
+
+  --color-navy: #0b1d3a;
+  --color-navy-light: #003893;
+  --color-navy-muted: #071429;
+  --color-crimson: #dc143c;
+  --color-crimson-hover: #b01030;
+  --color-crimson-soft: #fdecef;
+  --color-crimson-text-on-dark: #ffccd5;
+
+  --color-surface: #ffffff;
+  --color-slate-band: #f4f7fb;
+  --color-border-subtle: #dce4ef;
+  --color-text-primary: #0f1f38;
+  --color-text-secondary: #43556f;
+  --color-text-muted: #5c6f89;
+
+  --shadow-card: 0 2px 6px rgba(11, 29, 58, 0.05), 0 12px 30px -14px rgba(0, 56, 147, 0.14);
+  --shadow-card-hover: 0 10px 24px rgba(11, 29, 58, 0.1), 0 24px 44px -16px rgba(220, 20, 60, 0.25);
+  --shadow-floating: 0 16px 40px -10px rgba(11, 29, 58, 0.36), 0 4px 12px rgba(0, 56, 147, 0.16);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-nepal-crimson);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background-color: var(--color-nepal-crimson);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Himalayan Hero Gradient */
+.hero-himalaya-bg {
+  background: linear-gradient(180deg, #0b1d3a 0%, #1c3f6e 48%, #6b93b8 100%);
+}
+
+/* Swaying Rhododendron (Lali Gurans) Clusters */
+@keyframes swayRhododendron {
+  0%, 100% {
+    rotate: -2.5deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 2.5deg;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes swayRhododendronAlt {
+  0%, 100% {
+    rotate: 2.5deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: -2.5deg;
+    translate: 0 8px;
+  }
+}
+
+.rhododendron-sway {
+  transform-origin: bottom left;
+  animation: swayRhododendron 6.2s ease-in-out infinite;
+  will-change: rotate, translate;
+}
+
+.rhododendron-sway-top {
+  transform-origin: top left;
+  animation: swayRhododendronAlt 6.8s ease-in-out infinite;
+  will-change: rotate, translate;
+}
+
+.rhododendron-photo-blend {
+  mix-blend-mode: lighten;
+  filter: contrast(1.1) brightness(1.05) saturate(1.08);
+  -webkit-mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
+  mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
+}
+
+/* Subtle Drifting Clouds */
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translateX(-8%);
+  }
+  50% {
+    transform: translateX(8%);
+  }
+  100% {
+    transform: translateX(-8%);
+  }
+}
+
+/* Continuous Seamless Looping Clouds Drifting Across the Sky */
+@keyframes cloudLoopDrift {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--cloud-opacity, 0.22);
+  }
+  92% {
+    opacity: var(--cloud-opacity, 0.22);
+  }
+  100% {
+    transform: translate3d(108vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+.cloud-loop-drift {
+  animation: cloudLoopDrift var(--cloud-duration, 62s) linear var(--cloud-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.cloud-drift-slow {
+  animation: cloudDriftSlow 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cloud-drift-fast {
+  animation: cloudDriftSlow 18s ease-in-out infinite reverse;
+  will-change: transform;
+}
+
+/* Drifting Rhododendron (Lali Gurans) Petals Caught in Gentle Breeze */
+@keyframes petalBreezeDrift {
+  0% {
+    transform: translate3d(-10vw, -6vh, 0) rotate(0deg) scale(0.86);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.92;
+  }
+  32% {
+    transform: translate3d(24vw, 8vh, 0) rotate(105deg) scale(1);
+    opacity: 0.95;
+  }
+  58% {
+    transform: translate3d(58vw, 2vh, 0) rotate(220deg) scale(0.92);
+    opacity: 0.88;
+  }
+  84% {
+    transform: translate3d(92vw, 18vh, 0) rotate(320deg) scale(0.84);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(114vw, 24vh, 0) rotate(390deg) scale(0.76);
+    opacity: 0;
+  }
+}
+
+.breeze-petal {
+  animation: petalBreezeDrift var(--petal-duration, 18s) cubic-bezier(0.37, 0, 0.63, 1) var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Floating Assistant Button */
+@keyframes assistantNepalPulse {
+  0%, 100% {
+    transform: translateY(0px);
+    box-shadow: 0 12px 28px -10px rgba(11, 29, 58, 0.45), 0 0 0 0 rgba(220, 20, 60, 0.34);
+  }
+  50% {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -12px rgba(11, 29, 58, 0.5), 0 0 0 9px rgba(220, 20, 60, 0);
+  }
+}
+
+.assistant-float {
+  animation: assistantNepalPulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Subtle Hero Photo Halo */
+@keyframes subtleHalo {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.02);
+  }
+}
+
+.hero-halo {
+  animation: subtleHalo 5.5s ease-in-out infinite;
+}
+
+/* Graceful WebGL-unavailable / Reduced-Motion Radial Backdrop */
+.hero-webgl-fallback {
+  background:
+    radial-gradient(ellipse 68% 52% at 72% 28%, rgba(220, 20, 60, 0.22), transparent 68%),
+    radial-gradient(ellipse 75% 58% at 24% 62%, rgba(0, 56, 147, 0.36), transparent 72%),
+    radial-gradient(ellipse 90% 44% at 50% 10%, rgba(164, 201, 240, 0.2), transparent 70%);
+}
+
+/* Footer Credit Shimmer Underline & Subtle Glow on Hover */
+@keyframes footerShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.footer-author-shimmer {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  transition: color 240ms ease, text-shadow 240ms ease;
+}
+
+.footer-author-shimmer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #dc143c, #ffd5dc, #4c8dff, #dc143c);
+  background-size: 200% 100%;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  opacity: 0.72;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+
+.footer-author-shimmer:hover,
+.footer-author-shimmer:focus-visible {
+  color: #ffd5dc;
+  text-shadow: 0 0 14px rgba(220, 20, 60, 0.48);
+}
+
+.footer-author-shimmer:hover::after,
+.footer-author-shimmer:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+  animation: footerShimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .assistant-float,
+  .hero-halo,
+  .rhododendron-sway,
+  .rhododendron-sway-top,
+  .cloud-drift-slow,
+  .cloud-drift-fast,
+  .cloud-loop-drift,
+  .breeze-petal,
+  .footer-author-shimmer:hover::after,
+  .footer-author-shimmer:focus-visible::after {
+    animation: none;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

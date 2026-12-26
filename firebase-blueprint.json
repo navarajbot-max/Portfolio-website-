@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record granting access to manage portfolio content and view visitor inquiries.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "label", "addedBy", "createdAt"]
+    },
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Public portfolio profile, hero copy, portrait metadata, contact info, and social links.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "education": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "headshotSrc": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "headshotAlt": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "location": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "availability": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "responseTime": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "githubUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "linkedinUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "xUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "dribbbleUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": [
+        "name",
+        "initials",
+        "role",
+        "education",
+        "heroHeadline",
+        "heroSubtitle",
+        "headshotSrc",
+        "headshotAlt",
+        "email",
+        "location",
+        "availability",
+        "responseTime",
+        "githubUrl",
+        "linkedinUrl",
+        "xUrl",
+        "dribbbleUrl",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SiteAbout": {
+      "title": "SiteAbout",
+      "description": "Public About narrative section, key highlights, and skill capability groups.",
+      "type": "object",
+      "properties": {
+        "eyebrow": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "paragraphs": { "type": "array", "description": "Max 6 paragraphs, each up to 1200 chars" },
+        "highlights": { "type": "array", "description": "Max 8 highlights, each up to 240 chars" },
+        "skillGroups": { "type": "array", "description": "Max 6 skill groups" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["eyebrow", "heading", "paragraphs", "highlights", "skillGroups", "updatedAt", "updatedBy"]
+    },
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Public hero impact statistics strip.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "description": "Max 6 stat items" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["items", "updatedAt", "updatedBy"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "General website settings, SEO metadata defaults, announcement banner, and AI Assistant preferences.",
+      "type": "object",
+      "properties": {
+        "siteTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "seoDescription": { "type": "string", "minLength": 0, "maxLength": 320 },
+        "showAnnouncement": { "type": "boolean" },
+        "announcementText": { "type": "string", "minLength": 0, "maxLength": 220 },
+        "showAssistant": { "type": "boolean" },
+        "assistantGreeting": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "assistantFallback": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "footerTagline": { "type": "string", "minLength": 0, "maxLength": 260 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": [
+        "siteTitle",
+        "seoDescription",
+        "showAnnouncement",
+        "announcementText",
+        "showAssistant",
+        "assistantGreeting",
+        "assistantFallback",
+        "footerTagline",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Featured portfolio case study managed from the admin panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["AI Software", "Web Development", "Automation"] },
+        "year": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "client": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shortSummary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "thumbnail": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "thumbnailAlt": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "tags": { "type": "array", "description": "Max 8 tags" },
+        "problem": { "type": "string", "minLength": 1, "maxLength": 1600 },
+        "solution": { "type": "string", "minLength": 1, "maxLength": 1600 },
+        "architectureStack": { "type": "array", "description": "Max 12 items" },
+        "keyResults": { "type": "array", "description": "Max 6 metric/label pairs" },
+        "liveUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "repoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": [
+        "title",
+        "category",
+        "year",
+        "client",
+        "shortSummary",
+        "thumbnail",
+        "thumbnailAlt",
+        "tags",
+        "problem",
+        "solution",
+        "architectureStack",
+        "keyResults",
+        "liveUrl",
+        "repoUrl",
+        "sortOrder",
+        "published",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offering displayed in the Services section.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "icon": { "type": "string", "enum": ["cpu", "code", "workflow"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "deliverables": { "type": "array", "description": "Max 8 deliverables" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["title", "icon", "description", "deliverables", "sortOrder", "updatedAt", "updatedBy"]
+    },
+    "Certification": {
+      "title": "Certification",
+      "description": "Verified qualification or credential displayed in the Credentials section.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "issuedDate": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "credentialId": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "verifyUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["title", "issuer", "issuedDate", "credentialId", "summary", "verifyUrl", "sortOrder", "updatedAt", "updatedBy"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Visitor contact form submission containing PII — readable and manageable by admins only.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 200 },
+        "projectType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 15, "maxLength": 3000 },
+        "language": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["new", "in_review", "replied", "archived"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "email",
+        "projectType",
+        "message",
+        "language",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantInteraction": {
+      "title": "AssistantInteraction",
+      "description": "Anonymous interaction log from the bottom-right AI Assistant widget (no PII fields).",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "matchedTopic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "language": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "matchedTopic", "language", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit admin allowlist documents keyed by Firebase Auth UID."
+    },
+    "/siteContent/profile": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Singleton profile, hero, portrait, and social link document."
+    },
+    "/siteContent/about": {
+      "schema": { "$ref": "#/entities/SiteAbout" },
+      "description": "Singleton About narrative and skills document."
+    },
+    "/siteContent/stats": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Singleton impact metrics strip document."
+    },
+    "/siteContent/settings": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton general settings, announcement banner, SEO hints, and AI Assistant config."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Public portfolio case studies editable by admins."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Public service offerings editable by admins."
+    },
+    "/certifications/{certificationId}": {
+      "schema": { "$ref": "#/entities/Certification" },
+      "description": "Public certifications and credentials editable by admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact form submissions with PII. Public create-only; read/update/delete restricted strictly to verified admins."
+    },
+    "/assistantInteractions/{interactionId}": {
+      "schema": { "$ref": "#/entities/AssistantInteraction" },
+      "description": "Anonymous AI Assistant question logs. Public create-only; read/delete restricted strictly to verified admins."
+    }
+  }
+}
