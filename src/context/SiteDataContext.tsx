@@ -31,8 +31,11 @@ import {
 } from '../lib/cmsService';
 import {
   clearLocalPortraitOverride,
+  clearLocalProjectThumbnail,
   loadLocalPortraitOverride,
+  loadLocalProjectThumbnails,
   saveLocalPortraitOverride,
+  saveLocalProjectThumbnail,
 } from '../lib/imageUpload';
 import { auth, googleProvider, testConnection } from '../lib/firebase';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../lib/validation';
@@ -60,6 +63,9 @@ interface SiteDataContextValue {
   hasLocalPortrait: boolean;
   updateLocalPortrait: (dataUrl: string) => boolean;
   resetLocalPortrait: () => boolean;
+  localProjectThumbnails: Record<string, string>;
+  updateLocalProjectThumbnail: (projectId: string, dataUrl: string) => boolean;
+  resetLocalProjectThumbnail: (projectId: string) => boolean;
 
   // Auth & Admin state
   user: User | null;
@@ -96,6 +102,9 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   const [dataLoaded, setDataLoaded] = useState(false);
   const [localPortraitOverride, setLocalPortraitOverride] = useState<string | null>(() =>
     typeof window !== 'undefined' ? loadLocalPortraitOverride() : null,
+  );
+  const [localProjectThumbnails, setLocalProjectThumbnails] = useState<Record<string, string>>(
+    () => (typeof window !== 'undefined' ? loadLocalProjectThumbnails() : {}),
   );
 
   const [user, setUser] = useState<User | null>(null);
@@ -253,8 +262,10 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
       if (!isAdmin || !auth.currentUser?.emailVerified) {
         return false;
       }
+      if (!saveLocalPortraitOverride(dataUrl)) {
+        return false;
+      }
       setLocalPortraitOverride(dataUrl);
-      saveLocalPortraitOverride(dataUrl);
       return true;
     },
     [isAdmin],
@@ -269,11 +280,47 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     return true;
   }, [isAdmin]);
 
+  const updateLocalProjectThumbnail = useCallback(
+    (projectId: string, dataUrl: string): boolean => {
+      if (!isAdmin || !auth.currentUser?.emailVerified) {
+        return false;
+      }
+      if (!saveLocalProjectThumbnail(projectId, dataUrl)) {
+        return false;
+      }
+      setLocalProjectThumbnails((prev) => ({ ...prev, [projectId]: dataUrl }));
+      return true;
+    },
+    [isAdmin],
+  );
+
+  const resetLocalProjectThumbnail = useCallback(
+    (projectId: string): boolean => {
+      if (!isAdmin || !auth.currentUser?.emailVerified) {
+        return false;
+      }
+      clearLocalProjectThumbnail(projectId);
+      setLocalProjectThumbnails((prev) => {
+        if (!(projectId in prev)) return prev;
+        const { [projectId]: _removed, ...rest } = prev;
+        return rest;
+      });
+      return true;
+    },
+    [isAdmin],
+  );
+
   const effectiveProfile: SiteProfileData = localPortraitOverride
     ? { ...profile, headshotSrc: localPortraitOverride }
     : profile;
 
-  const visibleProjects = allProjects.filter((p) => p.published);
+  const effectiveAllProjects: ManagedProject[] = allProjects.map((project) =>
+    localProjectThumbnails[project.id]
+      ? { ...project, thumbnail: localProjectThumbnails[project.id] }
+      : project,
+  );
+
+  const visibleProjects = effectiveAllProjects.filter((p) => p.published);
 
   return (
     <SiteDataContext.Provider
@@ -283,7 +330,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         stats,
         settings,
         projects: visibleProjects,
-        allProjects,
+        allProjects: effectiveAllProjects,
         services,
         certifications,
         hasCustomProfile,
@@ -298,6 +345,9 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         hasLocalPortrait: Boolean(localPortraitOverride),
         updateLocalPortrait,
         resetLocalPortrait,
+        localProjectThumbnails,
+        updateLocalProjectThumbnail,
+        resetLocalProjectThumbnail,
         user,
         authReady,
         isOwner,

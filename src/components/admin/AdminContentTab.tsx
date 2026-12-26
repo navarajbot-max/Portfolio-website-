@@ -87,7 +87,7 @@ export default function AdminContentTab() {
     if (urls.some((u) => !isSafeUrl(u))) {
       setFeedback({
         kind: 'error',
-        msg: 'All image and social links must start with https://, http://, or /.',
+        msg: 'All social links must start with https://, http://, or /.',
       });
       return;
     }
@@ -159,21 +159,20 @@ export default function AdminContentTab() {
   };
 
   const handleSaveProject = async (project: ManagedProject) => {
-    if (
-      !isSafeUrl(project.thumbnail) ||
-      !isSafeUrl(project.liveUrl) ||
-      !isSafeUrl(project.repoUrl)
-    ) {
+    const persistedThumbnail = project.thumbnail.startsWith('data:image/')
+      ? '/src/assets/images/project_knowledge_portal_1798190502298.jpg'
+      : project.thumbnail;
+    if (!isSafeUrl(project.liveUrl) || !isSafeUrl(project.repoUrl)) {
       setFeedback({
         kind: 'error',
-        msg: 'Project links and thumbnails must start with https://, http://, or /.',
+        msg: 'Project links must start with https://, http://, or /.',
       });
       return;
     }
     setSavingKey(`proj-${project.id}`);
     setFeedback(null);
     try {
-      await saveProject(project);
+      await saveProject({ ...project, thumbnail: persistedThumbnail });
       await refreshSiteData(true);
       setFeedback({ kind: 'success', msg: `Saved "${project.title}".` });
     } catch {
