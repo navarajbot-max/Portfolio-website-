@@ -138,16 +138,20 @@ export const ABOUT_CONTENT = {
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    category: 'Web Engineering',
-    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'REST & GraphQL'],
+    category: 'Frontend',
+    items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'SEO Optimization'],
   },
   {
-    category: 'AI & Backend Systems',
-    items: ['Python', 'PyTorch', 'FastAPI', 'PostgreSQL', 'Vector Search', 'Apache Kafka'],
+    category: 'Backend',
+    items: ['Node.js', 'REST & GraphQL', 'FastAPI', 'PostgreSQL', 'Apache Kafka', 'Redis'],
   },
   {
-    category: 'Cloud & Delivery',
-    items: ['AWS', 'Docker', 'CI/CD Pipelines', 'Redis', 'Observability', 'SEO Optimization'],
+    category: 'AI Systems',
+    items: ['Python', 'PyTorch', 'Vector Search', 'LangChain', 'RAG Pipelines'],
+  },
+  {
+    category: 'Cloud DevOps',
+    items: ['AWS', 'Docker', 'CI/CD Pipelines', 'Observability', 'Kubernetes'],
   },
 ];
 

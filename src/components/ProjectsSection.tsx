@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, Search, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import {
@@ -56,6 +56,8 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
   const { t, currentCode } = useLanguage();
   const { projects, hasCustomProjects } = useSiteData();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const isNepali = currentCode === 'ne';
 
   const categoryLabel = (cat: ProjectCategory) => {
     switch (cat) {
@@ -70,10 +72,44 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
     }
   };
 
-  const visibleProjects =
-    selectedCategory === 'All'
-      ? projects
-      : projects.filter((project) => project.category === selectedCategory);
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  const visibleProjects = useMemo(() => {
+    const tokens = trimmedQuery ? trimmedQuery.split(/\s+/).filter(Boolean) : [];
+    const useOverride = hasCustomProjects && currentCode === 'en';
+
+    return projects.filter((project) => {
+      if (selectedCategory !== 'All' && project.category !== selectedCategory) {
+        return false;
+      }
+      if (tokens.length === 0) return true;
+
+      const localizedItem = t.projects.items.find((item) => item.id === project.id);
+      const displayTitle = useOverride ? project.title : localizedItem?.title || project.title;
+      const displaySummary = useOverride
+        ? project.shortSummary
+        : localizedItem?.shortSummary || project.shortSummary;
+
+      const searchableText = [
+        project.title,
+        displayTitle,
+        project.shortSummary,
+        displaySummary,
+        project.category,
+        categoryLabel(project.category),
+        project.year,
+        project.client,
+        project.problem,
+        project.solution,
+        ...project.tags,
+        ...project.architectureStack,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return tokens.every((token) => searchableText.includes(token));
+    });
+  }, [projects, selectedCategory, trimmedQuery, hasCustomProjects, currentCode, t.projects.items, t.projects.categories]);
 
   return (
     <section
@@ -138,10 +174,80 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
           </div>
         </div>
 
+        {/* Instant Search Input Bar */}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full max-w-xl">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={
+                isNepali
+                  ? 'कि-वर्ड, प्रविधि (जस्तै React, Python) वा आर्किटेक्चर खोज्नुहोस्...'
+                  : 'Search by keyword, tech stack, or architecture (e.g. React, Kafka, RAG)...'
+              }
+              aria-label={isNepali ? 'परियोजनाहरू खोज्नुहोस्' : 'Search projects'}
+              className="h-11 w-full rounded-xl border border-border-subtle bg-slate-band pr-10 pl-10 text-sm text-text-primary placeholder:text-text-muted shadow-2xs transition-colors focus:border-emerald-deep focus:bg-surface focus:outline-none focus:ring-2 focus:ring-emerald-deep/20 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={isNepali ? 'खोज खाली गर्नुहोस्' : 'Clear search'}
+                className="absolute top-1/2 right-2.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface hover:text-text-primary cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <p
+            aria-live="polite"
+            className="text-xs font-semibold text-text-muted tabular-nums"
+          >
+            {isNepali
+              ? `${projects.length} मध्ये ${visibleProjects.length} परियोजना देखाइँदै`
+              : `Showing ${visibleProjects.length} of ${projects.length} ${
+                  projects.length === 1 ? 'project' : 'projects'
+                }`}
+          </p>
+        </div>
+
         {/* 12-Column Responsive Project Grid */}
+        {visibleProjects.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-subtle bg-slate-band px-6 py-14 text-center"
+          >
+            <Search className="h-8 w-8 text-text-muted" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-bold text-text-primary">
+              {isNepali ? 'कुनै परियोजना फेला परेन' : 'No matching projects found'}
+            </h3>
+            <p className="mt-1.5 max-w-md text-sm text-text-secondary">
+              {isNepali
+                ? 'अर्को कि-वर्ड वा प्रविधि प्रयास गर्नुहोस्, वा फिल्टर र खोज रिसेट गर्नुहोस्।'
+                : 'Try searching for another keyword, technology, or architecture pattern—or reset your filters.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('All');
+              }}
+              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-emerald-deep px-4 py-2 text-xs font-bold text-white shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
+            >
+              {isNepali ? 'खोज र फिल्टर रिसेट गर्नुहोस्' : 'Clear search & filters'}
+            </button>
+          </motion.div>
+        ) : (
         <motion.div
           layout
-          className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-12"
+          className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-12"
         >
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, index) => {
@@ -217,6 +323,7 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
             })}
           </AnimatePresence>
         </motion.div>
+        )}
       </div>
     </section>
   );
