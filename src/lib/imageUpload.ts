@@ -45,12 +45,14 @@ export async function processImageFile(
       el.src = rawDataUrl;
     });
 
-    const scale = Math.min(
-      1,
-      maxDimension / Math.max(img.naturalWidth || 1, img.naturalHeight || 1),
-    );
-    const width = Math.max(1, Math.round((img.naturalWidth || maxDimension) * scale));
-    const height = Math.max(1, Math.round((img.naturalHeight || maxDimension) * scale));
+    const natW = Number.isFinite(img.naturalWidth) && img.naturalWidth > 0 ? img.naturalWidth : maxDimension;
+    const natH = Number.isFinite(img.naturalHeight) && img.naturalHeight > 0 ? img.naturalHeight : maxDimension;
+    const safeMax = Number.isFinite(maxDimension) && maxDimension > 0 ? maxDimension : MAX_PORTRAIT_DIMENSION;
+    const denom = Math.max(natW, natH, 1);
+    const rawScale = safeMax / denom;
+    const scale = Number.isFinite(rawScale) ? Math.min(1, Math.max(0.05, rawScale)) : 1;
+    const width = Math.max(1, Math.round(Number.isFinite(natW * scale) ? natW * scale : safeMax));
+    const height = Math.max(1, Math.round(Number.isFinite(natH * scale) ? natH * scale : safeMax));
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -86,12 +88,26 @@ export function loadLocalPortraitOverride(): string | null {
   }
 }
 
+function isQuotaExceededError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { name?: string; code?: number };
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014
+  );
+}
+
 export function saveLocalPortraitOverride(dataUrl: string): boolean {
   if (!isLocalDataImage(dataUrl)) return false;
   try {
     window.localStorage.setItem(PORTRAIT_STORAGE_KEY, dataUrl);
     return true;
-  } catch {
+  } catch (error) {
+    if (isQuotaExceededError(error)) {
+      console.warn('localStorage quota exceeded while saving portrait image.');
+    }
     return false;
   }
 }
@@ -129,7 +145,10 @@ export function saveLocalProjectThumbnail(projectId: string, dataUrl: string): b
     const next = { ...current, [projectId]: dataUrl };
     window.localStorage.setItem(PROJECT_THUMBNAILS_STORAGE_KEY, JSON.stringify(next));
     return true;
-  } catch {
+  } catch (error) {
+    if (isQuotaExceededError(error)) {
+      console.warn('localStorage quota exceeded while saving project thumbnail.');
+    }
     return false;
   }
 }

@@ -292,6 +292,28 @@
   will-change: transform, opacity;
 }
 
+/* Live GitHub Recent Commits Marquee Ticker */
+@keyframes githubTickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.github-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: githubTickerScroll var(--ticker-duration, 36s) linear infinite;
+  will-change: transform;
+}
+
+.github-ticker-viewport:hover .github-ticker-track,
+.github-ticker-viewport:focus-within .github-ticker-track {
+  animation-play-state: paused;
+}
+
 /* Floating Assistant Button */
 @keyframes assistantNepalPulse {
   0%, 100% {
@@ -391,6 +413,7 @@
   .cloud-drift-fast,
   .cloud-loop-drift,
   .breeze-petal,
+  .github-ticker-track,
   .footer-author-shimmer:hover::after,
   .footer-author-shimmer:focus-visible::after {
     animation: none;

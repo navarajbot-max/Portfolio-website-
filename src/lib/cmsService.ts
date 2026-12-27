@@ -252,6 +252,11 @@ function currentUid(): string {
   return uid;
 }
 
+function safeSortOrder(value: unknown): number {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.max(0, Math.min(1000, Math.round(num))) : 0;
+}
+
 /* ----------------------------------------------------------------------------
  * Public Read Loaders (quota-efficient one-time reads, bounded with limit)
  * -------------------------------------------------------------------------- */
@@ -366,7 +371,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
             : [],
           liveUrl: sanitizeSafeUrl(String(d.liveUrl ?? '')),
           repoUrl: sanitizeSafeUrl(String(d.repoUrl ?? '')),
-          sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 0,
+          sortOrder: safeSortOrder(d.sortOrder),
           published: d.published !== false,
         };
       })
@@ -384,7 +389,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
           icon: (d.icon as ServiceItem['icon']) || 'code',
           description: String(d.description ?? ''),
           deliverables: Array.isArray(d.deliverables) ? d.deliverables.map(String) : [],
-          sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 0,
+          sortOrder: safeSortOrder(d.sortOrder),
         };
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -403,7 +408,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
           credentialId: String(d.credentialId ?? ''),
           summary: String(d.summary ?? ''),
           verifyUrl: sanitizeSafeUrl(String(d.verifyUrl ?? '')),
-          sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 0,
+          sortOrder: safeSortOrder(d.sortOrder),
         };
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -542,7 +547,7 @@ export async function saveProject(project: ManagedProject): Promise<string> {
       })),
       liveUrl: sanitizeSafeUrl(project.liveUrl),
       repoUrl: sanitizeSafeUrl(project.repoUrl),
-      sortOrder: Math.max(0, Math.min(1000, Math.round(project.sortOrder))),
+      sortOrder: safeSortOrder(project.sortOrder),
       published: Boolean(project.published),
       updatedAt: serverTimestamp(),
       updatedBy: currentUid(),
@@ -576,7 +581,7 @@ export async function saveService(service: ManagedService): Promise<string> {
         .map((d) => sanitizeText(d, LIMITS.deliverableLen))
         .filter(Boolean)
         .slice(0, LIMITS.deliverablesMax),
-      sortOrder: Math.max(0, Math.min(1000, Math.round(service.sortOrder))),
+      sortOrder: safeSortOrder(service.sortOrder),
       updatedAt: serverTimestamp(),
       updatedBy: currentUid(),
     });
@@ -608,7 +613,7 @@ export async function saveCertification(cert: ManagedCertification): Promise<str
       credentialId: sanitizeText(cert.credentialId, LIMITS.certId),
       summary: sanitizeText(cert.summary, LIMITS.certSummary),
       verifyUrl: sanitizeSafeUrl(cert.verifyUrl),
-      sortOrder: Math.max(0, Math.min(1000, Math.round(cert.sortOrder))),
+      sortOrder: safeSortOrder(cert.sortOrder),
       updatedAt: serverTimestamp(),
       updatedBy: currentUid(),
     });

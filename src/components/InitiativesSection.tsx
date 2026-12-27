@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, BrainCircuit, Cloud, GitBranch, Layers } from 'lucide-react';
 import type { PointerEvent } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import GitHubActivityTicker from './GitHubActivityTicker';
 
 interface EngineeringPillar {
   id: string;
@@ -87,10 +88,14 @@ function TiltPillarCard({ item, index, isNepali }: TiltPillarCardProps) {
     if (e.pointerType !== 'mouse') return;
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / Math.max(rect.width, 1);
-    const py = (e.clientY - rect.top) / Math.max(rect.height, 1);
-    const rotY = (px - 0.5) * 10;
-    const rotX = (0.5 - py) * 9;
+    const width = Number.isFinite(rect.width) && rect.width > 0 ? rect.width : 1;
+    const height = Number.isFinite(rect.height) && rect.height > 0 ? rect.height : 1;
+    const rawPx = (e.clientX - rect.left) / width;
+    const rawPy = (e.clientY - rect.top) / height;
+    const px = Number.isFinite(rawPx) ? Math.min(Math.max(rawPx, 0), 1) : 0.5;
+    const py = Number.isFinite(rawPy) ? Math.min(Math.max(rawPy, 0), 1) : 0.5;
+    const rotY = Number.isFinite((px - 0.5) * 10) ? (px - 0.5) * 10 : 0;
+    const rotX = Number.isFinite((0.5 - py) * 9) ? (0.5 - py) * 9 : 0;
     card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-8px)`;
     card.style.setProperty('--sheen-x', `${(px * 100).toFixed(1)}%`);
     card.style.setProperty('--sheen-y', `${(py * 100).toFixed(1)}%`);
@@ -216,6 +221,9 @@ export default function InitiativesSection() {
             />
           ))}
         </div>
+
+        {/* Live GitHub Contribution Stats & Recent Commits Ticker */}
+        <GitHubActivityTicker />
       </div>
     </section>
   );

@@ -8,6 +8,15 @@ import AICoreFallback from './AICoreFallback';
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
 
+function safeFinite(val: number, fallback = 0): number {
+  return Number.isFinite(val) ? val : fallback;
+}
+
+function safeDelta(delta: number): number {
+  const d = safeFinite(delta, 0);
+  return Math.min(Math.max(d, 0), 0.05);
+}
+
 interface OrbitRef {
   current: {
     userYaw: number;
@@ -92,15 +101,21 @@ function AICoreSculpture({ orbitRef }: { orbitRef: OrbitRef }) {
   }, [cageEdges, strutGeo, nodeGeo, uniqueVerts]);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = safeDelta(delta);
     timeRef.current += dt;
-    const t = timeRef.current;
+    const t = safeFinite(timeRef.current, 0);
     const o = orbitRef.current;
+    const targetYaw = safeFinite(o.userYaw + o.hoverX, 0);
+    const targetPitch = safeFinite(o.userPitch + o.hoverY, 0);
 
     if (rootRef.current) {
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(rootRef.current.rotation.y, o.userYaw + o.hoverX, 5.5 * dt);
-      rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, o.userPitch + o.hoverY, 5.5 * dt);
-      rootRef.current.position.y = Math.sin(t * 1.15) * 0.08;
+      rootRef.current.rotation.y = safeFinite(
+        THREE.MathUtils.lerp(rootRef.current.rotation.y, targetYaw, 5.5 * dt),
+      );
+      rootRef.current.rotation.x = safeFinite(
+        THREE.MathUtils.lerp(rootRef.current.rotation.x, targetPitch, 5.5 * dt),
+      );
+      rootRef.current.position.y = safeFinite(Math.sin(t * 1.15) * 0.08);
     }
     if (latticeRef.current) {
       latticeRef.current.rotation.y = t * 0.28;
@@ -225,8 +240,10 @@ export default function AICoreCanvas3D({ className = '' }: AICoreCanvas3DProps) 
 
     const onWindowMove = (e: PointerEvent) => {
       if (dragRef.current.active) return;
-      orbitRef.current.hoverX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.6;
-      orbitRef.current.hoverY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.4;
+      const vw = Math.max(safeFinite(window.innerWidth, 1), 1);
+      const vh = Math.max(safeFinite(window.innerHeight, 1), 1);
+      orbitRef.current.hoverX = safeFinite((safeFinite(e.clientX, 0) / vw - 0.5) * 0.6);
+      orbitRef.current.hoverY = safeFinite((safeFinite(e.clientY, 0) / vh - 0.5) * 0.4);
     };
 
     const onVisibility = () => setIsTabActive(!document.hidden);
@@ -267,15 +284,13 @@ export default function AICoreCanvas3D({ className = '' }: AICoreCanvas3DProps) 
       }}
       onPointerMove={(e) => {
         if (!dragRef.current.active) return;
-        const dx = e.clientX - dragRef.current.lastX;
-        const dy = e.clientY - dragRef.current.lastY;
-        dragRef.current.lastX = e.clientX;
-        dragRef.current.lastY = e.clientY;
-        orbitRef.current.userYaw += dx * 0.015;
-        orbitRef.current.userPitch = THREE.MathUtils.clamp(
-          orbitRef.current.userPitch + dy * 0.012,
-          -1.2,
-          1.2,
+        const dx = safeFinite(e.clientX - dragRef.current.lastX, 0);
+        const dy = safeFinite(e.clientY - dragRef.current.lastY, 0);
+        dragRef.current.lastX = safeFinite(e.clientX, 0);
+        dragRef.current.lastY = safeFinite(e.clientY, 0);
+        orbitRef.current.userYaw = safeFinite(orbitRef.current.userYaw + dx * 0.015);
+        orbitRef.current.userPitch = safeFinite(
+          THREE.MathUtils.clamp(orbitRef.current.userPitch + dy * 0.012, -1.2, 1.2),
         );
       }}
       onPointerUp={(e) => {

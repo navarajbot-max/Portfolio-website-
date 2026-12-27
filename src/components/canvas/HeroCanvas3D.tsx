@@ -7,6 +7,15 @@ import { prefersReducedMotion, probeWebGL } from '../../lib/webglSupport';
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
 
+function safeFinite(val: number, fallback = 0): number {
+  return Number.isFinite(val) ? val : fallback;
+}
+
+function safeDelta(delta: number): number {
+  const d = safeFinite(delta, 0);
+  return Math.min(Math.max(d, 0), 0.05);
+}
+
 function createSoftGlowTexture(): THREE.CanvasTexture {
   const size = 64;
   const canvas = document.createElement('canvas');
@@ -85,7 +94,9 @@ function AuroraBackdrop({ inputRef }: { inputRef: SharedInputRef }) {
 
   useFrame((_, delta) => {
     if (matRef.current) {
-      matRef.current.uniforms.uTime.value += Math.min(delta, 0.05) + inputRef.current.scrollNorm * 0.002;
+      const dt = safeDelta(delta);
+      const scroll = safeFinite(inputRef.current.scrollNorm, 0);
+      matRef.current.uniforms.uTime.value += dt + scroll * 0.002;
     }
   });
 
@@ -183,9 +194,9 @@ function SnowAndNeuralConstellation() {
   }, [particleGeo, softTex, nodeGeo, lineGeo, nodes]);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = safeDelta(delta);
     timeRef.current += dt;
-    const t = timeRef.current;
+    const t = safeFinite(timeRef.current, 0);
 
     const pArr = particleGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < particleCount; i++) {
@@ -286,9 +297,9 @@ function RhododendronPetals({ inputRef }: { inputRef: SharedInputRef }) {
   }, [petalGeo, meta]);
 
   useFrame((_, delta) => {
-    timeRef.current += Math.min(delta, 0.05);
-    const t = timeRef.current;
-    const s = inputRef.current.scrollNorm;
+    timeRef.current += safeDelta(delta);
+    const t = safeFinite(timeRef.current, 0);
+    const s = safeFinite(inputRef.current.scrollNorm, 0);
     const mesh = meshRef.current;
     if (!mesh) return;
 
@@ -296,9 +307,17 @@ function RhododendronPetals({ inputRef }: { inputRef: SharedInputRef }) {
       const pm = meta[i];
       const px = (((pm.xBase + t * pm.speedX + s * 4.5 + 16) % 32) + 32) % 32 - 16;
       const py = (((pm.yBase - t * pm.speedY - s * 2.1 + 5.8) % 11.5) + 11.5) % 11.5 - 4.4;
-      _dummy.position.set(px + Math.sin(t * 1.1 + pm.phase) * 0.65, py + Math.cos(t * 0.8 + pm.phase) * 0.22, pm.z);
-      _dummy.rotation.set(t * 0.9 + pm.phase, t * 0.7 + pm.phase * 1.3, Math.sin(t * 1.6 + pm.phase) * 0.75);
-      _dummy.scale.setScalar(pm.scale);
+      _dummy.position.set(
+        safeFinite(px + Math.sin(t * 1.1 + pm.phase) * 0.65),
+        safeFinite(py + Math.cos(t * 0.8 + pm.phase) * 0.22),
+        safeFinite(pm.z),
+      );
+      _dummy.rotation.set(
+        safeFinite(t * 0.9 + pm.phase),
+        safeFinite(t * 0.7 + pm.phase * 1.3),
+        safeFinite(Math.sin(t * 1.6 + pm.phase) * 0.75),
+      );
+      _dummy.scale.setScalar(safeFinite(pm.scale, 1));
       _dummy.updateMatrix();
       mesh.setMatrixAt(i, _dummy.matrix);
     }
@@ -315,12 +334,14 @@ function RhododendronPetals({ inputRef }: { inputRef: SharedInputRef }) {
 function CameraRig({ inputRef }: { inputRef: SharedInputRef }) {
   const { camera } = useThree();
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const { ptrX, ptrY, scrollNorm } = inputRef.current;
+    const dt = safeDelta(delta);
+    const ptrX = safeFinite(inputRef.current.ptrX, 0);
+    const ptrY = safeFinite(inputRef.current.ptrY, 0);
+    const scrollNorm = safeFinite(inputRef.current.scrollNorm, 0);
     const targetX = ptrX * 0.9;
     const targetY = 2.2 - ptrY * 0.42 - scrollNorm * 0.55;
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 3.2 * dt);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 3.2 * dt);
+    camera.position.x = safeFinite(THREE.MathUtils.lerp(camera.position.x, targetX, 3.2 * dt), 0);
+    camera.position.y = safeFinite(THREE.MathUtils.lerp(camera.position.y, targetY, 3.2 * dt), 2.2);
     camera.lookAt(camera.position.x * 0.25, 1.05 - scrollNorm * 0.6, -12);
   });
   return null;
@@ -347,20 +368,26 @@ export default function HeroCanvas3D({ className = '' }: HeroCanvas3DProps) {
     setIsSoftwareGl(probe.isSoftwareGl);
 
     const onPointerMove = (e: PointerEvent) => {
-      inputRef.current.ptrX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
-      inputRef.current.ptrY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+      const vw = Math.max(safeFinite(window.innerWidth, 1), 1);
+      const vh = Math.max(safeFinite(window.innerHeight, 1), 1);
+      inputRef.current.ptrX = safeFinite((safeFinite(e.clientX, 0) / vw - 0.5) * 2);
+      inputRef.current.ptrY = safeFinite((safeFinite(e.clientY, 0) / vh - 0.5) * 2);
     };
 
     const onOrientation = (e: DeviceOrientationEvent) => {
       if (typeof e.gamma === 'number' && typeof e.beta === 'number') {
-        inputRef.current.ptrX = THREE.MathUtils.clamp(e.gamma / 32, -1, 1);
-        inputRef.current.ptrY = THREE.MathUtils.clamp((e.beta - 35) / 35, -1, 1);
+        inputRef.current.ptrX = safeFinite(THREE.MathUtils.clamp(safeFinite(e.gamma) / 32, -1, 1));
+        inputRef.current.ptrY = safeFinite(
+          THREE.MathUtils.clamp((safeFinite(e.beta) - 35) / 35, -1, 1),
+        );
       }
     };
 
     const onScroll = () => {
-      const h = Math.max(containerRef.current?.clientHeight || window.innerHeight, 1);
-      inputRef.current.scrollNorm = THREE.MathUtils.clamp(window.scrollY / h, 0, 1.4);
+      const h = Math.max(safeFinite(containerRef.current?.clientHeight || window.innerHeight, 1), 1);
+      inputRef.current.scrollNorm = safeFinite(
+        THREE.MathUtils.clamp(safeFinite(window.scrollY, 0) / h, 0, 1.4),
+      );
     };
 
     const onVisibility = () => setIsTabActive(!document.hidden);
