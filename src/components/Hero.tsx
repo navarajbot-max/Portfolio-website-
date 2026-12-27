@@ -219,18 +219,6 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Floating Realistic Crimson Rhododendron Overlays (Top & Corner Areas) */}
-        <RhododendronCluster
-          variant="top-left"
-          size="md"
-          className="absolute -left-10 -top-10 z-20 opacity-95 sm:-left-12 sm:-top-12"
-        />
-        <RhododendronCluster
-          variant="top-right"
-          size="sm"
-          className="absolute -right-8 -top-8 z-20 opacity-90 sm:-right-10 sm:-top-10"
-        />
-
         {/* Floating Realistic Crimson Rhododendron Overlays (Bottom Corners above mountains) */}
         <RhododendronCluster
           variant="bottom-left"
