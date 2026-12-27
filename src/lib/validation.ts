@@ -86,6 +86,22 @@ export function sanitizeSafeUrl(url: string): string {
   return isSafeUrl(trimmed) ? trimmed.slice(0, LIMITS.url) : '';
 }
 
+export function isLocalImageSrc(src: string): boolean {
+  const trimmed = src.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('data:image/')) return true;
+  return /^\/[a-zA-Z0-9_./-]+$/.test(trimmed) && trimmed.length <= LIMITS.url;
+}
+
+export function sanitizeLocalImageSrc(src: string): string {
+  const trimmed = src.trim();
+  if (!trimmed) return '';
+  if (/^\/[a-zA-Z0-9_./-]+$/.test(trimmed) && trimmed.length <= LIMITS.url) {
+    return trimmed;
+  }
+  return '';
+}
+
 export function createSafeDocId(prefix: string): string {
   const cleanPrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'item';
   const rand =

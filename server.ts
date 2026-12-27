@@ -177,7 +177,7 @@ async function startServer() {
 
     const cacheKey = rawUser.toLowerCase();
     const cached = githubCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) {
+    if (cached && Number.isFinite(cached.expiresAt) && cached.expiresAt > Date.now()) {
       res.json(cached.data);
       return;
     }
@@ -230,7 +230,7 @@ async function startServer() {
         ? ((await reposRes.json()) as Array<{ stargazers_count?: number }>)
         : [];
       const stars = Array.isArray(reposData)
-        ? reposData.reduce((sum, repo) => sum + safeCount(repo?.stargazers_count), 0)
+        ? reposData.reduce((sum, repo) => safeCount(sum + safeCount(repo?.stargazers_count)), 0)
         : 0;
 
       const eventsData = eventsRes.ok
@@ -253,13 +253,13 @@ async function startServer() {
           const dayKey =
             typeof event?.created_at === 'string' ? event.created_at.slice(0, 10) : '';
           if (dayKey) {
-            dailyCounts[dayKey] = (dailyCounts[dayKey] || 0) + 1;
+            dailyCounts[dayKey] = safeCount(dailyCounts[dayKey]) + 1;
           }
 
           if (event?.type === 'PushEvent' && Array.isArray(event.payload?.commits)) {
             const repoName = event.repo?.name || `${rawUser}/repository`;
             for (const c of event.payload.commits) {
-              totalPushCommits += 1;
+              totalPushCommits = safeCount(totalPushCommits + 1);
               if (commits.length < 14 && c?.sha && c?.message) {
                 const firstLine = c.message.split('\n')[0].trim();
                 commits.push({

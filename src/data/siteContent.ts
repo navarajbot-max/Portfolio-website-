@@ -78,9 +78,9 @@ export const PROFILE = {
   heroHeadline: 'Building Scalable & Intelligent Web Systems',
   heroSubtitle:
     'I leverage the power of AI to build modern, full-featured websites and mobile apps—bringing creative ideas to life with quality and customer satisfaction as my top priority.',
-  headshotSrc: '/src/assets/images/developer_portrait_1798189923384.jpg',
-  headshotAlt: 'Navaraj Bot headshot — Replace with your headshot',
-  headshotHint: 'Replace with your headshot',
+  headshotSrc: '',
+  headshotAlt: 'Navaraj Bot profile portrait',
+  headshotHint: 'Upload your photo',
   email: 'navarajbot@gmail.com',
   location: 'San Francisco Bay Area · Available Worldwide',
   availability: 'Open for select projects & engineering roles',

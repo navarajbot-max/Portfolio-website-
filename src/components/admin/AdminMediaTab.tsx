@@ -322,14 +322,14 @@ export default function AdminMediaTab() {
                         if (resetLocalPortrait()) {
                           setFeedback({
                             kind: 'success',
-                            msg: 'Reverted to default bundled portrait image.',
+                            msg: 'Removed uploaded portrait. Showing initials monogram until you upload a new photo.',
                           });
                         }
                       }}
                       className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-[#DC143C]/50 hover:text-[#DC143C] cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      Revert to Default
+                      Remove Photo
                     </button>
                   )}
                 </div>
@@ -341,7 +341,7 @@ export default function AdminMediaTab() {
               <p className="mt-2.5 text-[11px] text-text-muted">
                 {hasLocalPortrait
                   ? 'Custom uploaded photo is active and stored in local storage.'
-                  : 'Using the built-in bundled portrait asset.'}
+                  : 'No custom photo uploaded yet — displaying the built-in NB monogram.'}
               </p>
             </div>
 

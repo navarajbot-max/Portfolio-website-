@@ -31,6 +31,7 @@ import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
   createSafeDocId,
   LIMITS,
+  sanitizeLocalImageSrc,
   sanitizeSafeUrl,
   sanitizeText,
   slugifyDocId,
@@ -127,13 +128,6 @@ export interface CuratedMediaItem {
 }
 
 export const CURATED_MEDIA_LIBRARY: CuratedMediaItem[] = [
-  {
-    id: 'portrait-main',
-    label: 'Developer Studio Portrait',
-    category: 'Portrait',
-    src: '/src/assets/images/developer_portrait_1798189923384.jpg',
-    alt: 'Studio portrait of Navaraj Bot, AI Software Engineer & Web Developer',
-  },
   {
     id: 'doc-intel',
     label: 'Document Intelligence Visual',
@@ -286,7 +280,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
       education: String(d.education ?? DEFAULT_PROFILE_DATA.education),
       heroHeadline: String(d.heroHeadline ?? DEFAULT_PROFILE_DATA.heroHeadline),
       heroSubtitle: String(d.heroSubtitle ?? DEFAULT_PROFILE_DATA.heroSubtitle),
-      headshotSrc: sanitizeSafeUrl(String(d.headshotSrc ?? DEFAULT_PROFILE_DATA.headshotSrc)),
+      headshotSrc: sanitizeLocalImageSrc(String(d.headshotSrc ?? DEFAULT_PROFILE_DATA.headshotSrc)),
       headshotAlt: String(d.headshotAlt ?? DEFAULT_PROFILE_DATA.headshotAlt),
       email: String(d.email ?? DEFAULT_PROFILE_DATA.email),
       location: String(d.location ?? DEFAULT_PROFILE_DATA.location),
@@ -355,7 +349,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
           year: String(d.year ?? '2026'),
           client: String(d.client ?? ''),
           shortSummary: String(d.shortSummary ?? ''),
-          thumbnail: sanitizeSafeUrl(String(d.thumbnail ?? '')),
+          thumbnail: sanitizeLocalImageSrc(String(d.thumbnail ?? '')),
           thumbnailAlt: String(d.thumbnailAlt ?? ''),
           tags: Array.isArray(d.tags) ? d.tags.map(String) : [],
           problem: String(d.problem ?? ''),
@@ -430,7 +424,7 @@ export async function saveProfile(data: SiteProfileData): Promise<void> {
       education: sanitizeText(data.education, LIMITS.education),
       heroHeadline: sanitizeText(data.heroHeadline, LIMITS.heroHeadline),
       heroSubtitle: sanitizeText(data.heroSubtitle, LIMITS.heroSubtitle),
-      headshotSrc: sanitizeSafeUrl(data.headshotSrc),
+      headshotSrc: sanitizeLocalImageSrc(data.headshotSrc),
       headshotAlt: sanitizeText(data.headshotAlt, LIMITS.alt),
       email: sanitizeText(data.email, LIMITS.email),
       location: sanitizeText(data.location, LIMITS.location),
@@ -529,7 +523,7 @@ export async function saveProject(project: ManagedProject): Promise<string> {
       year: sanitizeText(project.year, LIMITS.projectYear),
       client: sanitizeText(project.client, LIMITS.projectClient),
       shortSummary: sanitizeText(project.shortSummary, LIMITS.projectSummary),
-      thumbnail: sanitizeSafeUrl(project.thumbnail),
+      thumbnail: sanitizeLocalImageSrc(project.thumbnail),
       thumbnailAlt: sanitizeText(project.thumbnailAlt, LIMITS.alt),
       tags: project.tags
         .map((t) => sanitizeText(t, LIMITS.tagLen))

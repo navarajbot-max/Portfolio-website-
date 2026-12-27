@@ -19,7 +19,8 @@ export async function processImageFile(
   if (!file.type || !file.type.startsWith('image/')) {
     throw new Error('Please select a valid local image file (PNG, JPG, WebP, or GIF).');
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
+  const safeSize = Number.isFinite(file.size) && file.size >= 0 ? file.size : Infinity;
+  if (safeSize > MAX_UPLOAD_BYTES) {
     throw new Error('Please choose an image smaller than 8 MB.');
   }
 

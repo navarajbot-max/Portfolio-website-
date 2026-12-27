@@ -118,21 +118,21 @@ function AICoreSculpture({ orbitRef }: { orbitRef: OrbitRef }) {
       rootRef.current.position.y = safeFinite(Math.sin(t * 1.15) * 0.08);
     }
     if (latticeRef.current) {
-      latticeRef.current.rotation.y = t * 0.28;
-      latticeRef.current.rotation.x = Math.sin(t * 0.2) * 0.2;
+      latticeRef.current.rotation.y = safeFinite(t * 0.28, 0);
+      latticeRef.current.rotation.x = safeFinite(Math.sin(t * 0.2) * 0.2, 0);
     }
     if (nucleusRef.current) {
-      nucleusRef.current.rotation.y = -t * 0.9;
-      nucleusRef.current.rotation.z = t * 0.55;
+      nucleusRef.current.rotation.y = safeFinite(-t * 0.9, 0);
+      nucleusRef.current.rotation.z = safeFinite(t * 0.55, 0);
     }
     if (nucleusMatRef.current) {
-      nucleusMatRef.current.emissiveIntensity = 1.15 + Math.sin(t * 2.1) * 0.3;
+      nucleusMatRef.current.emissiveIntensity = safeFinite(1.15 + Math.sin(t * 2.1) * 0.3, 1.15);
     }
-    if (ringCrimsonRef.current) ringCrimsonRef.current.rotation.z = t * 0.52;
-    if (ringSilverRef.current) ringSilverRef.current.rotation.z = -t * 0.34;
+    if (ringCrimsonRef.current) ringCrimsonRef.current.rotation.z = safeFinite(t * 0.52, 0);
+    if (ringSilverRef.current) ringSilverRef.current.rotation.z = safeFinite(-t * 0.34, 0);
     if (ringBlueRef.current) {
-      ringBlueRef.current.rotation.x = -Math.PI * 0.25 + Math.sin(t * 0.45) * 0.16;
-      ringBlueRef.current.rotation.z = 0.45 + t * 0.24;
+      ringBlueRef.current.rotation.x = safeFinite(-Math.PI * 0.25 + Math.sin(t * 0.45) * 0.16, -Math.PI * 0.25);
+      ringBlueRef.current.rotation.z = safeFinite(0.45 + t * 0.24, 0.45);
     }
   });
 
@@ -275,7 +275,11 @@ export default function AICoreCanvas3D({ className = '' }: AICoreCanvas3DProps) 
       aria-label="Interactive 3D AI core sculpture — drag to rotate"
       title="Drag to rotate"
       onPointerDown={(e) => {
-        dragRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+        dragRef.current = {
+          active: true,
+          lastX: safeFinite(e.clientX, 0),
+          lastY: safeFinite(e.clientY, 0),
+        };
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {

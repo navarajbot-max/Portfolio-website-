@@ -35,7 +35,6 @@ export default function RhododendronCluster({
       width={512}
       height={512}
       decoding="async"
-      referrerPolicy="no-referrer"
       style={flipStyle}
       className={`pointer-events-none select-none object-contain ${sizeClass} ${swayClass} rhododendron-photo-blend ${className}`}
     />

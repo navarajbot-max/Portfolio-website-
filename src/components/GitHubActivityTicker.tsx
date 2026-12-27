@@ -70,7 +70,8 @@ function formatRelativeDate(isoDate: string, isNepali: boolean): string {
 }
 
 function buildHeatmapWeeks(dailyCounts: Record<string, number>, weeks = 12) {
-  const totalDays = weeks * 7;
+  const safeWeeks = Number.isFinite(weeks) && weeks > 0 ? Math.min(Math.floor(weeks), 52) : 12;
+  const totalDays = safeWeeks * 7;
   const cells: { key: string; count: number; label: string }[] = [];
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -266,7 +267,7 @@ export default function GitHubActivityTicker() {
               key={cell.key}
               title={cell.label}
               className={`h-3 w-3 rounded-[3px] transition-colors sm:h-3.5 sm:w-3.5 ${
-                loading ? 'animate-pulse bg-border-subtle/50' : intensityClass(cell.count)
+                loading ? 'animate-pulse bg-border-subtle/50' : intensityClass(safeCount(cell.count))
               }`}
             />
           ))}

@@ -1,9 +1,11 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowRight, Camera, RotateCcw } from 'lucide-react';
+import { type ChangeEvent, type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import himalayanRangeHero from '../assets/images/himalayan_range_hero_1798274390946.jpg';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
+import { processPortraitImageFile } from '../lib/imageUpload';
+import { isLocalImageSrc } from '../lib/validation';
 import AICoreFallback from './canvas/AICoreFallback';
 import CanvasErrorBoundary from './canvas/CanvasErrorBoundary';
 import NepalWaveDivider from './NepalWaveDivider';
@@ -31,15 +33,56 @@ const BREEZE_PETALS = [
 
 export default function Hero() {
   const { currentCode } = useLanguage();
-  const { profile } = useSiteData();
+  const {
+    profile,
+    isAdmin,
+    hasLocalPortrait,
+    updateLocalPortrait,
+    resetLocalPortrait,
+  } = useSiteData();
   const heroRef = useRef<HTMLElement>(null);
+  const portraitInputRef = useRef<HTMLInputElement>(null);
   const [imageError, setImageError] = useState(false);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
+  const [portraitNotice, setPortraitNotice] = useState<string | null>(null);
 
   const isNepali = currentCode === 'ne';
 
   useEffect(() => {
     setImageError(false);
   }, [profile.headshotSrc]);
+
+  const handleQuickPortraitUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !isAdmin) return;
+    setUploadingPortrait(true);
+    setPortraitNotice(null);
+    try {
+      const dataUrl = await processPortraitImageFile(file);
+      const saved = updateLocalPortrait(dataUrl);
+      if (!saved) {
+        setPortraitNotice(
+          isNepali
+            ? 'ब्राउजर भण्डारण भरिएको छ। सानो आकारको फोटो छान्नुहोस्।'
+            : 'Browser storage is full. Please try a smaller image.',
+        );
+      }
+    } catch (err) {
+      setPortraitNotice(
+        err instanceof Error
+          ? err.message
+          : isNepali
+            ? 'फोटो अपलोड गर्न सकिएन।'
+            : 'Could not upload the selected image.',
+      );
+    } finally {
+      setUploadingPortrait(false);
+    }
+  };
+
+  const hasValidLocalPortrait =
+    Boolean(profile.headshotSrc) && isLocalImageSrc(profile.headshotSrc) && !imageError;
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -87,7 +130,6 @@ export default function Hero() {
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            referrerPolicy="no-referrer"
             className="h-[112%] w-full -translate-y-[4%] object-cover object-[50%_70%] scale-[1.03]"
           />
         </motion.div>
@@ -319,7 +361,7 @@ export default function Hero() {
                     className="hero-halo pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-[#DC143C]/30 via-transparent to-[#003893]/40 blur-2xl"
                   />
                   <div className="relative aspect-square w-64 overflow-hidden rounded-full border-4 border-white/30 bg-gradient-to-br from-[#0F274A] to-[#003893]/60 shadow-[0_24px_56px_-18px_rgba(7,20,41,0.78)] ring-2 ring-[#DC143C]/65 sm:w-72 lg:w-80">
-                    {!imageError ? (
+                    {hasValidLocalPortrait ? (
                       <img
                         src={profile.headshotSrc}
                         alt={`Portrait of ${profile.name}, ${profile.role}`}
@@ -328,7 +370,6 @@ export default function Hero() {
                         loading="eager"
                         fetchPriority="high"
                         decoding="async"
-                        referrerPolicy="no-referrer"
                         onError={() => setImageError(true)}
                         className="h-full w-full rounded-full object-cover object-[50%_28%] transition-transform duration-700 hover:scale-[1.03]"
                       />
@@ -350,7 +391,50 @@ export default function Hero() {
                       </div>
                     )}
                   </div>
+
+                  {isAdmin && (
+                    <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1.5">
+                      <input
+                        ref={portraitInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => void handleQuickPortraitUpload(e)}
+                        className="sr-only"
+                        aria-label="Upload profile photo"
+                      />
+                      <button
+                        type="button"
+                        disabled={uploadingPortrait}
+                        onClick={() => portraitInputRef.current?.click()}
+                        title={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
+                        aria-label={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-[#003893] text-white shadow-lg transition-colors hover:bg-[#DC143C] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Camera className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      {hasLocalPortrait && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPortraitNotice(null);
+                            resetLocalPortrait();
+                          }}
+                          title="Remove uploaded photo"
+                          aria-label="Remove uploaded photo"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-[#0B1D3A]/90 text-white shadow-lg transition-colors hover:bg-[#DC143C] cursor-pointer"
+                        >
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
+
+                {portraitNotice && (
+                  <p role="alert" className="relative z-10 mt-3 max-w-xs text-center text-xs font-medium text-[#FFD5DC]">
+                    {portraitNotice}
+                  </p>
+                )}
 
                 {/* Clean Developer Summary Strip Below Circular Photo */}
                 <div className="relative z-10 mt-6 w-full max-w-sm rounded-2xl border border-white/15 bg-[#0B1D3A]/92 px-5 py-4 text-center shadow-[0_18px_38px_-16px_rgba(7,20,41,0.72)] sm:px-6">

@@ -43,9 +43,9 @@ function createPetalGeometry(): THREE.BufferGeometry {
   const geo = new THREE.ShapeGeometry(shape, 5);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    pos.setZ(i, Math.sin(x * 12) * 0.025 + Math.cos(y * 8) * 0.02);
+    const x = safeFinite(pos.getX(i), 0);
+    const y = safeFinite(pos.getY(i), 0);
+    pos.setZ(i, safeFinite(Math.sin(x * 12) * 0.025 + Math.cos(y * 8) * 0.02, 0));
   }
   geo.computeVertexNormals();
   return geo;
@@ -200,10 +200,10 @@ function SnowAndNeuralConstellation() {
 
     const pArr = particleGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < particleCount; i++) {
-      let px = pArr.getX(i);
-      let py = pArr.getY(i) - speeds[i] * dt * 0.65;
-      const pz = pArr.getZ(i);
-      px += Math.sin(t * 0.4 + phases[i]) * dt * 0.14;
+      let px = safeFinite(pArr.getX(i), 0);
+      let py = safeFinite(pArr.getY(i) - speeds[i] * dt * 0.65, 0);
+      const pz = safeFinite(pArr.getZ(i), -10);
+      px = safeFinite(px + Math.sin(t * 0.4 + phases[i]) * dt * 0.14, 0);
       if (py < -4.2) {
         py = 9.8;
         px = (Math.random() - 0.5) * 32;
@@ -216,13 +216,13 @@ function SnowAndNeuralConstellation() {
     if (mesh) {
       for (let i = 0; i < nodeCount; i++) {
         const nb = nodes[i];
-        const nx = nb.x + Math.sin(t * 0.28 + nb.phase) * 0.45;
-        const ny = nb.y + Math.cos(t * 0.22 + nb.phase * 1.3) * 0.32;
+        const nx = safeFinite(nb.x + Math.sin(t * 0.28 + nb.phase) * 0.45, nb.x);
+        const ny = safeFinite(nb.y + Math.cos(t * 0.22 + nb.phase * 1.3) * 0.32, nb.y);
         curX[i] = nx;
         curY[i] = ny;
-        _dummy.position.set(nx, ny, nb.z);
+        _dummy.position.set(nx, ny, safeFinite(nb.z, -10));
         _dummy.rotation.set(0, 0, 0);
-        _dummy.scale.setScalar(0.85 + 0.18 * Math.sin(t * 1.1 + nb.phase));
+        _dummy.scale.setScalar(safeFinite(0.85 + 0.18 * Math.sin(t * 1.1 + nb.phase), 0.85));
         _dummy.updateMatrix();
         mesh.setMatrixAt(i, _dummy.matrix);
       }
@@ -231,8 +231,8 @@ function SnowAndNeuralConstellation() {
       const lAttr = lineGeo.attributes.position as THREE.BufferAttribute;
       for (let k = 0; k < pairs.length; k++) {
         const [a, b] = pairs[k];
-        lAttr.setXYZ(k * 2, curX[a], curY[a], nodes[a].z);
-        lAttr.setXYZ(k * 2 + 1, curX[b], curY[b], nodes[b].z);
+        lAttr.setXYZ(k * 2, safeFinite(curX[a]), safeFinite(curY[a]), safeFinite(nodes[a].z, -10));
+        lAttr.setXYZ(k * 2 + 1, safeFinite(curX[b]), safeFinite(curY[b]), safeFinite(nodes[b].z, -10));
       }
       lAttr.needsUpdate = true;
     }
@@ -305,8 +305,8 @@ function RhododendronPetals({ inputRef }: { inputRef: SharedInputRef }) {
 
     for (let i = 0; i < count; i++) {
       const pm = meta[i];
-      const px = (((pm.xBase + t * pm.speedX + s * 4.5 + 16) % 32) + 32) % 32 - 16;
-      const py = (((pm.yBase - t * pm.speedY - s * 2.1 + 5.8) % 11.5) + 11.5) % 11.5 - 4.4;
+      const px = safeFinite((((pm.xBase + t * pm.speedX + s * 4.5 + 16) % 32) + 32) % 32 - 16, 0);
+      const py = safeFinite((((pm.yBase - t * pm.speedY - s * 2.1 + 5.8) % 11.5) + 11.5) % 11.5 - 4.4, 0);
       _dummy.position.set(
         safeFinite(px + Math.sin(t * 1.1 + pm.phase) * 0.65),
         safeFinite(py + Math.cos(t * 0.8 + pm.phase) * 0.22),
@@ -342,7 +342,11 @@ function CameraRig({ inputRef }: { inputRef: SharedInputRef }) {
     const targetY = 2.2 - ptrY * 0.42 - scrollNorm * 0.55;
     camera.position.x = safeFinite(THREE.MathUtils.lerp(camera.position.x, targetX, 3.2 * dt), 0);
     camera.position.y = safeFinite(THREE.MathUtils.lerp(camera.position.y, targetY, 3.2 * dt), 2.2);
-    camera.lookAt(camera.position.x * 0.25, 1.05 - scrollNorm * 0.6, -12);
+    camera.lookAt(
+      safeFinite(camera.position.x * 0.25, 0),
+      safeFinite(1.05 - scrollNorm * 0.6, 1.05),
+      -12,
+    );
   });
   return null;
 }

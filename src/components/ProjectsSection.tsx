@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import {
   type ProjectCaseStudy,
   type ProjectCategory,
 } from '../data/siteContent';
+import { isLocalImageSrc } from '../lib/validation';
 
 interface ProjectsSectionProps {
   onSelectProject: (project: ProjectCaseStudy) => void;
@@ -24,7 +25,11 @@ const EASE_LUXE = [0.22, 1, 0.36, 1] as const;
 function ProjectThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !isLocalImageSrc(src)) {
     return (
       <div
         role="img"
@@ -32,7 +37,7 @@ function ProjectThumbnail({ src, alt, title }: { src: string; alt: string; title
         className="flex h-full w-full flex-col items-center justify-center bg-emerald-deep px-6 text-center text-white"
       >
         <span className="text-sm font-bold">{title}</span>
-        <span className="mt-1 text-xs text-stone-300">Thumbnail placeholder</span>
+        <span className="mt-1 text-xs text-stone-300">Thumbnail preview</span>
       </div>
     );
   }
@@ -45,7 +50,6 @@ function ProjectThumbnail({ src, alt, title }: { src: string; alt: string; title
       height={360}
       loading="lazy"
       decoding="async"
-      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
     />

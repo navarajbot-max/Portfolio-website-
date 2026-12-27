@@ -3,7 +3,7 @@ import { Code2, ExternalLink, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { type ProjectCaseStudy } from '../data/siteContent';
-import { isSafeUrl } from '../lib/validation';
+import { isLocalImageSrc, isSafeUrl } from '../lib/validation';
 
 interface CaseStudyModalProps {
   project: ProjectCaseStudy | null;
@@ -107,14 +107,19 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
             <div className="px-6 py-6 sm:px-8 sm:py-7">
               {/* Thumbnail */}
               <div className="overflow-hidden rounded-xl border border-border-subtle bg-slate-band aspect-[16/9]">
-                <img
-                  src={project.thumbnail}
-                  alt={project.thumbnailAlt}
-                  width={960}
-                  height={540}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                {isLocalImageSrc(project.thumbnail) ? (
+                  <img
+                    src={project.thumbnail}
+                    alt={project.thumbnailAlt}
+                    width={960}
+                    height={540}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-emerald-deep px-6 text-center text-sm font-bold text-white">
+                    {project.title}
+                  </div>
+                )}
               </div>
 
               {/* Key Results Strip */}
