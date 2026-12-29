@@ -37,7 +37,7 @@ import {
   saveLocalPortraitOverride,
   saveLocalProjectThumbnail,
 } from '../lib/imageUpload';
-import { auth, googleProvider, testConnection } from '../lib/firebase';
+import { auth, ensureFirestoreNetwork, googleProvider, testConnection } from '../lib/firebase';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../lib/validation';
 import type { StatItem } from '../data/siteContent';
 
@@ -115,6 +115,11 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   const refreshSiteData = useCallback(async (includeDrafts = false) => {
+    const reachable = await testConnection();
+    if (!reachable) {
+      setDataLoaded(true);
+      return;
+    }
     try {
       const result = await fetchPublicPortfolioData(includeDrafts);
       if (result.profile) {
@@ -156,13 +161,8 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const reachable = await testConnection();
       if (!active) return;
-      if (reachable) {
-        await refreshSiteData(false);
-      } else {
-        setDataLoaded(true);
-      }
+      await refreshSiteData(false);
     })();
     return () => {
       active = false;
@@ -200,15 +200,20 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         setIsOwner(true);
         setIsAdmin(true);
         setAuthReady(true);
-        void refreshSiteData(true);
+        const reachable = await testConnection();
+        if (reachable) {
+          void refreshSiteData(true);
+        }
         return;
       }
 
-      const coAdmin = nextUser.emailVerified ? await checkIsCoAdmin(nextUser.uid) : false;
+      const reachable = await testConnection();
+      const coAdmin =
+        nextUser.emailVerified && reachable ? await checkIsCoAdmin(nextUser.uid) : false;
       setIsOwner(false);
       setIsAdmin(coAdmin);
       setAuthReady(true);
-      if (coAdmin) {
+      if (coAdmin && reachable) {
         void refreshSiteData(true);
       }
     });
@@ -229,10 +234,12 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
       if (ownerMatch) {
         setIsOwner(true);
         setIsAdmin(true);
+        await ensureFirestoreNetwork();
         await refreshSiteData(true);
         return true;
       }
 
+      await ensureFirestoreNetwork();
       const coAdmin = signedIn.emailVerified ? await checkIsCoAdmin(signedIn.uid) : false;
       if (coAdmin) {
         setIsOwner(false);

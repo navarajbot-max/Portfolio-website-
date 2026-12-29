@@ -93,11 +93,11 @@ export default function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative overflow-x-clip border-t border-white/15 py-20 sm:py-28"
+      className="relative z-10 overflow-x-clip py-20 sm:py-28"
     >
-      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1240px] pl-12 pr-5 sm:pl-14 sm:pr-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
-          {/* Left 5 Columns: Direct Invitation & Single Clear Email Action */}
+          {/* Left 5 Columns: Ribbon Terminus Node + Direct Invitation */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -105,12 +105,26 @@ export default function ContactSection() {
             transition={{ duration: 0.48, ease: EASE_SMOOTH }}
             className="lg:col-span-5"
           >
-            <p className="font-mono text-xs font-medium tracking-wide text-white/80">
-              Start a Conversation
-            </p>
+            <div className="relative lg:flex lg:items-center lg:gap-5">
+              <span
+                data-ribbon-anchor="contact"
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0.5 -left-[34px] h-4 w-4 shrink-0 sm:-left-[42px] lg:hidden"
+              />
+              <div className="hidden lg:flex lg:items-center lg:justify-center">
+                <span
+                  data-ribbon-anchor="contact"
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                />
+              </div>
+              <p className="font-mono text-xs font-medium tracking-wide text-white/80">
+                Start a Conversation
+              </p>
+            </div>
             <h2
               id="contact-heading"
-              className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]"
+              className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]"
             >
               Let&apos;s build something remarkable.
             </h2>
@@ -147,7 +161,7 @@ export default function ContactSection() {
             </p>
           </motion.div>
 
-          {/* Right 7 Columns: Clean Frosted Glass Message Plane */}
+          {/* Right 7 Columns: Open Minimalist Inquiry Flow */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -155,7 +169,7 @@ export default function ContactSection() {
             transition={{ duration: 0.48, delay: 0.08, ease: EASE_SMOOTH }}
             className="lg:col-span-7"
           >
-            <div className="glass-blue-plane rounded-2xl p-6 sm:p-8 lg:p-9">
+            <div className="border-t border-white/25 pt-7 lg:border-t-0 lg:border-l lg:border-white/20 lg:pt-0 lg:pl-12">
               <AnimatePresence mode="wait">
                 {submitted ? (
                   <motion.div
@@ -188,13 +202,13 @@ export default function ContactSection() {
                     exit={{ opacity: 0 }}
                     onSubmit={(e) => void handleSubmit(e)}
                     noValidate
-                    className="space-y-5"
+                    className="space-y-6"
                   >
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor={`${idPrefix}-name`}
-                          className="block text-xs font-medium text-white/85"
+                          className="block font-mono text-xs font-medium text-white/80"
                         >
                           Name
                         </label>
@@ -204,7 +218,7 @@ export default function ContactSection() {
                           value={values.name}
                           onChange={(e) => handleChange('name', e.target.value)}
                           placeholder="Your name"
-                          className="mt-1.5 block h-11 w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
+                          className="mt-2 block h-11 w-full border-b border-white/30 bg-transparent px-0 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:outline-none"
                         />
                         {errors.name && (
                           <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.name}</p>
@@ -214,7 +228,7 @@ export default function ContactSection() {
                       <div>
                         <label
                           htmlFor={`${idPrefix}-email`}
-                          className="block text-xs font-medium text-white/85"
+                          className="block font-mono text-xs font-medium text-white/80"
                         >
                           Email
                         </label>
@@ -224,7 +238,7 @@ export default function ContactSection() {
                           value={values.email}
                           onChange={(e) => handleChange('email', e.target.value)}
                           placeholder="you@example.com"
-                          className="mt-1.5 block h-11 w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
+                          className="mt-2 block h-11 w-full border-b border-white/30 bg-transparent px-0 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:outline-none"
                         />
                         {errors.email && (
                           <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.email}</p>
@@ -235,7 +249,7 @@ export default function ContactSection() {
                     <div>
                       <label
                         htmlFor={`${idPrefix}-message`}
-                        className="block text-xs font-medium text-white/85"
+                        className="block font-mono text-xs font-medium text-white/80"
                       >
                         Project brief
                       </label>
@@ -245,7 +259,7 @@ export default function ContactSection() {
                         value={values.message}
                         onChange={(e) => handleChange('message', e.target.value)}
                         placeholder="Share what you are building, goals, and timeline..."
-                        className="mt-1.5 block w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 py-3 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
+                        className="mt-2 block w-full border-b border-white/30 bg-transparent px-0 py-2.5 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:outline-none"
                       />
                       {errors.message && (
                         <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.message}</p>

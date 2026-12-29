@@ -4,29 +4,44 @@
  */
 
 import { MotionConfig } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AboutSection from './components/AboutSection';
 import AdminPanel from './components/admin/AdminPanel';
 import CaseStudyModal from './components/CaseStudyModal';
 import ContactSection from './components/ContactSection';
+import ContinuousRibbonPath, {
+  type RibbonAnchorSpec,
+} from './components/ContinuousRibbonPath';
 import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import Navbar from './components/Navbar';
 import NeuralBackgroundCanvas from './components/NeuralBackgroundCanvas';
-import NeuralJourneySection from './components/NeuralJourneySection';
-import NeuralScrollDivider from './components/NeuralScrollDivider';
 import ProjectsSection from './components/ProjectsSection';
+import RibbonJourneySection from './components/RibbonJourneySection';
 import SkillsExplorerSection from './components/SkillsExplorerSection';
 import { LanguageProvider } from './context/LanguageContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { type ProjectCaseStudy } from './data/siteContent';
 
-const SECTION_IDS = ['top', 'architecture', 'skills', 'projects', 'about', 'contact'];
+const SECTION_IDS = ['top', 'pathway', 'skills', 'projects', 'about', 'contact'];
+
+const RIBBON_ANCHORS: readonly RibbonAnchorSpec[] = [
+  { id: 'origin', label: 'Profile' },
+  { id: 'arch-01', label: 'Interface' },
+  { id: 'arch-02', label: 'AI Orchestration' },
+  { id: 'arch-03', label: 'Data & APIs' },
+  { id: 'arch-04', label: 'Delivery' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Work' },
+  { id: 'about', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
+];
 
 function PortfolioShell() {
   const { settings } = useSiteData();
+  const mainRef = useRef<HTMLElement>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
   const [activeSection, setActiveSection] = useState<string>('');
   const [adminOpen, setAdminOpen] = useState<boolean>(
@@ -103,14 +118,14 @@ function PortfolioShell() {
 
       <Navbar activeSection={activeSection} />
 
-      <main id="main-content" className="relative z-10">
+      <main ref={mainRef} id="main-content" className="relative z-10 overflow-x-clip">
+        {/* Continuous Avatar-Origin Scroll-Driven SVG Ribbon Connecting Every Node */}
+        <ContinuousRibbonPath containerRef={mainRef} anchors={RIBBON_ANCHORS} />
+
         <Hero />
-        <NeuralScrollDivider />
-        <NeuralJourneySection />
-        <NeuralScrollDivider flip />
+        <RibbonJourneySection />
         <SkillsExplorerSection />
         <ProjectsSection onSelectProject={setSelectedProject} />
-        <NeuralScrollDivider />
         <AboutSection />
         <ContactSection />
       </main>

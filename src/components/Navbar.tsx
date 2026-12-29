@@ -10,7 +10,7 @@ interface NavbarProps {
 const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 
 const NAV_LINKS = [
-  { id: 'architecture', label: 'Architecture', href: '#architecture' },
+  { id: 'pathway', label: 'Pathway', href: '#pathway' },
   { id: 'skills', label: 'Skills', href: '#skills' },
   { id: 'projects', label: 'Work', href: '#projects' },
   { id: 'about', label: 'About', href: '#about' },

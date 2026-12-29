@@ -2,12 +2,13 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from 'framer-motion';
 import { useRef, useState } from 'react';
 
-interface ArchitectureLayer {
+interface StoryMilestone {
   step: string;
   label: string;
   title: string;
@@ -15,24 +16,22 @@ interface ArchitectureLayer {
   description: string;
   snippet: string;
   outputs: string[];
-  tone: 'blue' | 'glass' | 'white';
 }
 
-const LAYERS: ArchitectureLayer[] = [
+const MILESTONES: StoryMilestone[] = [
   {
     step: '01',
-    label: 'Interface',
+    label: 'Intent',
     title: 'Product Intent & Interface',
     subtitle: 'Human clarity before code',
     description:
-      'Every system begins by mapping visitor goals, hierarchy, and responsive ergonomics. Clean glass layouts establish depth and trust across both 390px phones and 1440px displays.',
+      'Every project begins along a clear narrative arc—mapping goals, accessible hierarchy, and fluid responsiveness verified across both 390px phones and 1440px displays.',
     snippet: `defineExperience({
-  palette: ["crimson", "deep-blue", "white"],
+  palette: ["crimson", "deep-navy", "white"],
   type:    ["Inter", "JetBrains Mono"],
-  motion:  "scroll-driven depth"
+  spine:   "continuous-ribbon"
 });`,
-    outputs: ['Information Architecture', 'Responsive Grid', 'Accessible Contrast'],
-    tone: 'glass',
+    outputs: ['Information Architecture', 'Responsive Flow', 'WCAG AA Contrast'],
   },
   {
     step: '02',
@@ -40,308 +39,267 @@ const LAYERS: ArchitectureLayer[] = [
     title: 'AI Agent Orchestration',
     subtitle: 'Modern application synthesis',
     description:
-      'By directing specialized AI agents with precise specifications and iterative critique, complex features move from concept to production software dramatically faster.',
+      'Directing specialized AI agents with tight specifications and iterative critique compresses the distance from concept to dependable production software.',
     snippet: `pipeline.orchestrate([
-  "spec -> component synthesis",
+  "spec -> interface synthesis",
   "eval -> visual & type verification",
   "ship -> clean, maintainable code"
 ]);`,
     outputs: ['Agent Workflows', 'Prompt Architecture', 'Rapid Iteration'],
-    tone: 'blue',
   },
   {
     step: '03',
-    label: 'Data & APIs',
-    title: 'Resilient Data & APIs',
-    subtitle: 'Structured state & safety',
+    label: 'Resilience',
+    title: 'Data Integrity & Safety',
+    subtitle: 'Structured state & guards',
     description:
-      'Strict input validation, finite numeric guards, local-first media handling, and cached server proxies keep applications fast, predictable, and dependable.',
+      'Finite numeric guards, local-first media persistence, cached server proxies, and resilient offline fallbacks keep real-world applications predictable.',
     snippet: `guardPayload(input, {
   finiteNumbers: true,
   localMediaOnly: true,
-  cacheTtlSec: 300
+  offlineFallback: true
 });`,
-    outputs: ['Firestore & REST', 'Strict Validation', 'NaN-Safe Guards'],
-    tone: 'glass',
+    outputs: ['Firestore & REST', 'Input Validation', 'NaN-Safe Guards'],
   },
   {
     step: '04',
-    label: 'Deployment',
-    title: 'Global Deployment & Craft',
+    label: 'Delivery',
+    title: 'Global Delivery & Craft',
     subtitle: 'Verified before launch',
     description:
-      'Every release is verified across build checks, TypeScript linting, reduced-motion accessibility, and mobile/desktop viewport geometry to ensure zero clipping or overflow.',
+      'Every release clears strict TypeScript checks, production bundling, reduced-motion accessibility, and mobile/desktop viewport verification with zero clipping.',
     snippet: `verifyRelease({
   viewports: [390, 1440],
   overflow:  "none",
   build:     "clean"
 });`,
     outputs: ['Zero-Overflow QA', 'Edge Caching', 'Reduced Motion'],
-    tone: 'white',
   },
 ];
 
-interface LayerCardProps {
-  layer: ArchitectureLayer;
+interface MilestoneRowProps {
+  item: StoryMilestone;
   index: number;
   progress: MotionValue<number>;
+  isActive: boolean;
 }
 
-function ScrollDepthPlane({ layer, index, progress }: LayerCardProps) {
-  const segStart = Math.max(0, index * 0.21 - 0.04);
-  const segPeak = Math.min(0.92, segStart + 0.16);
-  const segEnd = Math.min(1, segPeak + 0.28);
+function RibbonMilestone({ item, index, progress, isActive }: MilestoneRowProps) {
+  const start = Math.max(0, index * 0.22);
+  const peak = Math.min(0.92, start + 0.16);
 
-  const y = useTransform(progress, [segStart, segPeak, 1], [72, 0, -index * 12]);
-  const scale = useTransform(progress, [segStart, segPeak, segEnd], [0.92, 1, 0.965]);
-  const opacity = useTransform(progress, [segStart, segPeak, 1], [0.42, 1, 0.78]);
-  const lineDraw = useTransform(progress, [segStart, segPeak], [0, 1]);
+  const opacity = useTransform(progress, [start, peak], [0.42, 1]);
+  const y = useTransform(progress, [start, peak], [28, 0]);
+  const branchDraw = useTransform(progress, [start, peak], [0, 1]);
 
-  const cardSurface =
-    layer.tone === 'white'
-      ? 'glass-white-slab'
-      : layer.tone === 'blue'
-        ? 'glass-blue-plane text-white'
-        : 'glass-plane-strong text-white';
-
-  const isLight = layer.tone === 'white';
+  const isRightSide = index % 2 === 1;
 
   return (
-    <motion.article
-      style={{ y, scale, opacity }}
-      className={`${cardSurface} relative overflow-hidden rounded-2xl p-6 sm:p-8 will-change-transform`}
-    >
-      {/* Top Scroll-Drawn Architectural Progress Edge */}
-      <motion.span
+    <div className="relative grid grid-cols-1 items-start md:grid-cols-12 md:gap-8">
+      {/* Desktop Center Spine Node */}
+      <div
         aria-hidden="true"
-        style={{ scaleX: lineDraw, transformOrigin: '0% 50%' }}
-        className={`absolute inset-x-0 top-0 h-[2.5px] ${
-          isLight
-            ? 'bg-gradient-to-r from-[#C41634] via-[#061B49] to-[#061B49]'
-            : 'bg-gradient-to-r from-white via-[#8EB4F0] to-transparent'
-        }`}
-      />
-
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span
-          className={`font-mono text-xs font-semibold tabular-nums ${
-            isLight ? 'text-[#C41634]' : 'text-white/75'
-          }`}
-        >
-          Layer {layer.step} · {layer.subtitle}
-        </span>
+        className="pointer-events-none hidden md:absolute md:top-2 md:left-1/2 md:z-20 md:flex md:-translate-x-1/2 md:items-center md:justify-center"
+      >
+        <motion.div
+          animate={{
+            scale: isActive ? 1.25 : 0.9,
+            backgroundColor: isActive ? '#FFFFFF' : '#061B49',
+            borderColor: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
+          }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="h-4 w-4 rounded-full border-2 shadow-[0_0_22px_rgba(255,255,255,0.45)]"
+        />
       </div>
 
-      <h3
-        className={`mt-3 text-xl font-bold tracking-tight sm:text-2xl ${
-          isLight ? 'text-[#061B49]' : 'text-white'
-        }`}
+      {/* Mobile Left Spine Node */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-2 left-0 z-20 flex items-center justify-center md:hidden"
       >
-        {layer.title}
-      </h3>
+        <motion.div
+          animate={{
+            scale: isActive ? 1.2 : 0.9,
+            backgroundColor: isActive ? '#FFFFFF' : '#061B49',
+          }}
+          transition={{ duration: 0.25 }}
+          className="h-3.5 w-3.5 rounded-full border-2 border-white/80"
+        />
+      </div>
 
-      <p
-        className={`mt-3 max-w-2xl text-sm leading-relaxed sm:text-base ${
-          isLight ? 'text-[#2E4268]' : 'text-white/86'
+      {/* Open Editorial Story Node (Alternates Left / Right on Desktop, Zero Heavy Card Boxes) */}
+      <motion.article
+        style={{ opacity, y }}
+        className={`pl-9 md:pl-0 ${
+          isRightSide
+            ? 'md:col-span-5 md:col-start-8'
+            : 'md:col-span-5 md:col-start-1 md:text-right'
         }`}
       >
-        {layer.description}
-      </p>
+        {/* Crisp Connecting Branch Hairline Drawn by Scroll */}
+        <motion.div
+          aria-hidden="true"
+          style={{
+            scaleX: branchDraw,
+            transformOrigin: isRightSide ? 'left center' : 'right center',
+          }}
+          className={`mb-4 h-[1.5px] w-full bg-gradient-to-r ${
+            isRightSide
+              ? 'from-white via-white/55 to-transparent'
+              : 'from-transparent via-white/55 to-white'
+          }`}
+        />
 
-      <pre
-        className={`mt-5 overflow-x-auto rounded-xl p-4 font-mono text-xs leading-relaxed ${
-          isLight
-            ? 'bg-[#061B49] text-white/92'
-            : 'border border-white/15 bg-[#041232]/72 text-white/92'
-        }`}
-      >
-        <code>{layer.snippet}</code>
-      </pre>
+        <p className="font-mono text-xs font-semibold tracking-wide text-white/80 tabular-nums">
+          {item.step} · {item.subtitle}
+        </p>
 
-      <p
-        className={`mt-4 font-mono text-xs ${
-          isLight ? 'text-[#4E6287]' : 'text-white/72'
-        }`}
-      >
-        {layer.outputs.join(' · ')}
-      </p>
-    </motion.article>
+        <h3 className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+          {item.title}
+        </h3>
+
+        <p className="mt-3 text-sm leading-relaxed text-white/84 sm:text-base">
+          {item.description}
+        </p>
+
+        <pre
+          className={`mt-5 overflow-x-auto rounded-lg bg-[#041232]/82 px-4 py-3.5 text-left font-mono text-xs leading-relaxed text-white/92`}
+        >
+          <code>{item.snippet}</code>
+        </pre>
+
+        <p className="mt-4 font-mono text-xs text-white/70">
+          {item.outputs.join(' · ')}
+        </p>
+      </motion.article>
+    </div>
   );
 }
 
 export default function NeuralJourneySection() {
-  const containerRef = useRef<HTMLElement>(null);
-  const [activeLayerIdx, setActiveLayerIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
+    target: sectionRef,
+    offset: ['start 75%', 'end 60%'],
   });
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.35,
+  });
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
     const safe = Number.isFinite(latest) ? latest : 0;
-    const normalized = Math.min(Math.max((safe - 0.14) / 0.68, 0), 0.999);
-    const nextIdx = Math.floor(normalized * LAYERS.length);
-    if (Number.isFinite(nextIdx) && nextIdx !== activeLayerIdx) {
-      setActiveLayerIdx(nextIdx);
+    const clamped = Math.min(Math.max(safe, 0), 0.999);
+    const nextIdx = Math.floor(clamped * MILESTONES.length);
+    if (Number.isFinite(nextIdx) && nextIdx !== activeIdx) {
+      setActiveIdx(nextIdx);
     }
   });
 
-  // Scroll-drawn neural SVG schematic & fanning glass plates
-  const diagramDraw = useTransform(scrollYProgress, [0.08, 0.82], [0, 1]);
-  const plate0Y = useTransform(scrollYProgress, [0.05, 0.9], [28, -42]);
-  const plate1Y = useTransform(scrollYProgress, [0.05, 0.9], [52, -18]);
-  const plate2Y = useTransform(scrollYProgress, [0.05, 0.9], [76, 8]);
-  const plate3Y = useTransform(scrollYProgress, [0.05, 0.9], [100, 34]);
-  const fanScale = useTransform(scrollYProgress, [0.08, 0.45, 0.92], [0.94, 1, 0.97]);
-  const depthRailScale = useTransform(scrollYProgress, [0.1, 0.88], [0.04, 1]);
-
-  const plateOffsets = [plate0Y, plate1Y, plate2Y, plate3Y];
+  const spineDraw = useTransform(smoothProgress, [0, 1], [0.02, 1]);
 
   return (
     <section
       id="architecture"
-      ref={containerRef}
+      ref={sectionRef}
       aria-labelledby="architecture-heading"
       className="relative overflow-x-clip py-20 sm:py-28 lg:py-32"
     >
       <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Sticky Stage: Live Scroll-Drawn Neural Schematic & Fanning Glass Plates */}
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-24">
-              <div className="flex items-center justify-between gap-4">
-                <p className="font-mono text-xs font-medium tracking-wide text-white/80">
-                  Neural Layer Architecture
-                </p>
-                <span className="font-mono text-xs font-semibold text-white tabular-nums">
-                  0{activeLayerIdx + 1} / 0{LAYERS.length}
-                </span>
-              </div>
-
-              <h2
-                id="architecture-heading"
-                className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.65rem] lg:leading-[1.1]"
-              >
-                Layers that draw, build, and shift as you scroll.
-              </h2>
-
-              <p className="mt-4 max-w-md text-base leading-relaxed text-white/84">
-                Scroll progress drives the neural schematic below—illuminating each
-                frosted plane as ideas move from intent through agent orchestration to
-                live production.
-              </p>
-
-              {/* Desktop Sticky Scroll-Driven Glass Schematic */}
-              <motion.div
-                style={{ scale: fanScale }}
-                className="relative mt-9 hidden h-[320px] w-full lg:block"
-                aria-hidden="true"
-              >
-                {/* Vertical Scroll Progress Track */}
-                <div className="absolute top-0 bottom-0 left-0 w-[2px] overflow-hidden rounded-full bg-white/18">
-                  <motion.div
-                    style={{ scaleY: depthRailScale, transformOrigin: 'top center' }}
-                    className="h-full w-full bg-gradient-to-b from-white via-[#8EB4F0] to-[#061B49]"
-                  />
-                </div>
-
-                {/* Scroll-Drawn Vector Neural Circuit Connecting All 4 Plates */}
-                <svg
-                  viewBox="0 0 420 320"
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                >
-                  <motion.path
-                    d="M36 22 C110 22, 110 88, 180 88 C255 88, 250 156, 325 156 C375 156, 385 224, 340 264"
-                    stroke="rgba(255,255,255,0.68)"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    style={{ pathLength: diagramDraw }}
-                  />
-                  <motion.path
-                    d="M36 290 C140 270, 210 215, 290 120 C330 72, 365 56, 396 36"
-                    stroke="rgba(6,27,73,0.75)"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    style={{ pathLength: diagramDraw }}
-                  />
-                </svg>
-
-                {/* 4 Fanning Frosted Glass Plates Reacting to Active Scroll Chapter */}
-                {LAYERS.map((layer, idx) => {
-                  const isActive = idx === activeLayerIdx;
-                  const isWhitePlate = layer.tone === 'white';
-                  const isBluePlate = layer.tone === 'blue';
-                  const leftOffset = 28 + idx * 14;
-                  const rightOffset = 46 - idx * 14;
-                  return (
-                    <motion.div
-                      key={layer.step}
-                      style={{
-                        y: plateOffsets[idx],
-                        left: `${leftOffset}px`,
-                        right: `${rightOffset}px`,
-                        top: `${idx * 42}px`,
-                      }}
-                      animate={{
-                        opacity: isActive ? 1 : 0.56,
-                        scale: isActive ? 1.03 : 0.97,
-                      }}
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                      className={`absolute rounded-xl px-4 py-3.5 will-change-transform ${
-                        isWhitePlate
-                          ? 'glass-white-slab text-[#061B49]'
-                          : isBluePlate
-                            ? 'glass-blue-plane text-white'
-                            : 'glass-plane-strong text-white'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className={isWhitePlate ? 'text-[#C41634]' : 'text-white/75'}>
-                          {layer.step} · {layer.label}
-                        </span>
-                        <span
-                          className={`font-semibold ${
-                            isActive
-                              ? isWhitePlate
-                                ? 'text-[#061B49]'
-                                : 'text-white'
-                              : isWhitePlate
-                                ? 'text-[#4E6287]'
-                                : 'text-white/50'
-                          }`}
-                        >
-                          {isActive ? 'active' : 'queued'}
-                        </span>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
-
-              {/* Compact Mobile Chapter Progress Strip */}
-              <div className="mt-6 flex items-center gap-2 lg:hidden" aria-hidden="true">
-                {LAYERS.map((layer, idx) => (
-                  <div
-                    key={layer.step}
-                    className={`h-1 flex-1 rounded-full transition-colors duration-200 ${
-                      idx <= activeLayerIdx ? 'bg-white' : 'bg-white/20'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
+        {/* Clean Editorial Section Header */}
+        <div className="flex flex-col gap-4 border-b border-white/15 pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-medium tracking-wide text-white/80">
+              Engineering Spine
+            </p>
+            <h2
+              id="architecture-heading"
+              className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.65rem] lg:leading-[1.1]"
+            >
+              One continuous pathway from concept to launch.
+            </h2>
           </div>
 
-          {/* Right Column: 4 Scroll-Reactive Frosted Glass Layer Cards */}
-          <div className="flex flex-col gap-6 lg:col-span-7 lg:gap-9">
-            {LAYERS.map((layer, index) => (
-              <ScrollDepthPlane
-                key={layer.step}
-                layer={layer}
-                index={index}
-                progress={scrollYProgress}
+          <p className="font-mono text-xs font-semibold text-white tabular-nums shrink-0">
+            0{activeIdx + 1} / 0{MILESTONES.length} · {MILESTONES[activeIdx]?.label}
+          </p>
+        </div>
+
+        {/* Continuous Ribbon Path Connecting All 4 Open Story Nodes */}
+        <div className="relative mt-14 sm:mt-20">
+          {/* Desktop Center Sinuous Curve */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 960"
+            fill="none"
+            preserveAspectRatio="none"
+            className="pointer-events-none hidden md:absolute md:inset-y-0 md:left-1/2 md:block md:h-full md:w-28 md:-translate-x-1/2"
+          >
+            {/* Secondary Deep Navy Pathway */}
+            <path
+              d="M 60 0 C 110 120, 10 240, 60 360 C 110 480, 10 600, 60 720 C 102 820, 28 900, 60 960"
+              stroke="rgba(6, 27, 73, 0.52)"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+            {/* Unlit White Guide Curve */}
+            <path
+              d="M 60 0 C 110 120, 10 240, 60 360 C 110 480, 10 600, 60 720 C 102 820, 28 900, 60 960"
+              stroke="rgba(255, 255, 255, 0.16)"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+            />
+            {/* Illuminated White Ribbon Drawn by Scroll */}
+            <motion.path
+              d="M 60 0 C 110 120, 10 240, 60 360 C 110 480, 10 600, 60 720 C 102 820, 28 900, 60 960"
+              stroke="#FFFFFF"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              style={{ pathLength: spineDraw }}
+            />
+          </svg>
+
+          {/* Mobile Left Vertical Ribbon Spine */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 960"
+            fill="none"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-y-0 left-0 block h-full w-4 md:hidden"
+          >
+            <path
+              d="M 7 0 C 13 180, 2 360, 7 540 C 12 720, 3 840, 7 960"
+              stroke="rgba(6, 27, 73, 0.58)"
+              strokeWidth="6"
+            />
+            <path
+              d="M 7 0 C 13 180, 2 360, 7 540 C 12 720, 3 840, 7 960"
+              stroke="rgba(255, 255, 255, 0.18)"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+            />
+            <motion.path
+              d="M 7 0 C 13 180, 2 360, 7 540 C 12 720, 3 840, 7 960"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+              vectorEffect="non-scaling-stroke"
+              style={{ pathLength: spineDraw }}
+            />
+          </svg>
+
+          <div className="flex flex-col gap-16 sm:gap-20 md:gap-24">
+            {MILESTONES.map((item, idx) => (
+              <RibbonMilestone
+                key={item.step}
+                item={item}
+                index={idx}
+                progress={smoothProgress}
+                isActive={idx <= activeIdx}
               />
             ))}
           </div>

@@ -158,7 +158,7 @@ export default function GitHubActivityTicker() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, delay: 0.08, ease: EASE_SMOOTH }}
-      className="glass-blue-plane mt-8 overflow-hidden rounded-2xl text-white"
+      className="mt-12 overflow-hidden rounded-xl border border-white/15 bg-[#061B49]/72 text-white backdrop-blur-sm"
     >
       <div className="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:justify-between lg:p-7">
         <div className="flex items-center gap-3.5">

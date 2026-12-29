@@ -35,8 +35,8 @@ export default function Footer({ onOpenAdmin }: FooterProps) {
           </div>
 
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-6 text-sm text-white/75">
-            <a href="#architecture" className="transition-colors hover:text-white">
-              Architecture
+            <a href="#pathway" className="transition-colors hover:text-white">
+              Pathway
             </a>
             <a href="#skills" className="transition-colors hover:text-white">
               Skills

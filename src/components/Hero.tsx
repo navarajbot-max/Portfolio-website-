@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight, Camera, RotateCcw } from 'lucide-react';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
@@ -16,7 +16,6 @@ export default function Hero() {
     updateLocalPortrait,
     resetLocalPortrait,
   } = useSiteData();
-  const sectionRef = useRef<HTMLElement>(null);
   const portraitInputRef = useRef<HTMLInputElement>(null);
   const [imageError, setImageError] = useState(false);
   const [uploadingPortrait, setUploadingPortrait] = useState(false);
@@ -25,28 +24,6 @@ export default function Hero() {
   useEffect(() => {
     setImageError(false);
   }, [profile.headshotSrc]);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-
-  // Scroll-driven depth, scale, and opacity separation across the 3 stacked glass plates
-  const backPlaneY = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  const backPlaneScale = useTransform(scrollYProgress, [0, 1], [1, 0.91]);
-  const backPlaneOpacity = useTransform(scrollYProgress, [0, 0.65, 1], [0.82, 0.96, 0.3]);
-
-  const midPlaneY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const midPlaneX = useTransform(scrollYProgress, [0, 1], [0, -10]);
-  const midPlaneScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
-  const midPlaneOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [0.92, 1, 0.48]);
-
-  const frontPlaneY = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const frontPlaneScale = useTransform(scrollYProgress, [0, 1], [1, 1.03]);
-  const frontPlaneRotate = useTransform(scrollYProgress, [0, 1], [0, -2.5]);
-  const conduitDraw = useTransform(scrollYProgress, [0, 0.65], [0.22, 1]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 32]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.42]);
 
   const handleQuickPortraitUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -75,50 +52,170 @@ export default function Hero() {
   return (
     <section
       id="top"
-      ref={sectionRef}
       aria-labelledby="hero-title"
-      className="relative overflow-x-clip pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28"
+      className="relative z-10 overflow-x-clip pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28"
     >
-      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-        {/* Asymmetric Split Hero */}
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
-          {/* Left 7 Columns: Editorial Headline & Single Clear Contact Action */}
-          <motion.div style={{ y: textY, opacity: textOpacity }} className="lg:col-span-7">
+      <div className="mx-auto max-w-[1240px] pl-12 pr-5 sm:pl-14 sm:pr-6 lg:px-8">
+        {/* Asymmetric Origin Composition: Avatar Node (Ribbon Origin) + Crisp Headline */}
+        <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-12 lg:gap-14">
+          {/* Mobile-First Avatar Origin Node (Left on Desktop? No — Right on Desktop, Top-Left on Mobile so ribbon flows right down) */}
+          <div className="order-1 flex flex-col items-start lg:order-2 lg:col-span-5 lg:items-center">
+            <div className="relative flex items-center gap-5 lg:flex-col lg:items-center lg:gap-6">
+              {/* Outer Concentric Navy + White Origin Ring */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55, ease: EASE_SMOOTH }}
+                className="relative shrink-0"
+              >
+                {/* Exact DOM Anchor where the Continuous Ribbon Starts */}
+                <span
+                  data-ribbon-anchor="origin"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2"
+                />
+
+                {/* Outer Architectural Deep Navy Halo */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-4 rounded-full border border-white/18 bg-[#061B49]/45 sm:-inset-5"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-2 rounded-full border border-white/35"
+                />
+
+                {/* Main Avatar / Portrait Circle */}
+                <div className="relative z-10 h-28 w-28 overflow-hidden rounded-full border-[3px] border-white bg-[#061B49] shadow-[0_24px_56px_-18px_rgba(4,14,38,0.72)] sm:h-36 sm:w-36 lg:h-48 lg:w-48">
+                  {hasValidLocalPortrait ? (
+                    <img
+                      src={profile.headshotSrc}
+                      alt={`Portrait of ${profile.name}`}
+                      width={384}
+                      height={384}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      onError={() => setImageError(true)}
+                      className="h-full w-full object-cover object-[50%_25%]"
+                    />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label={`${profile.name} monogram`}
+                      className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#061B49] via-[#0C2C70] to-[#041232] font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl"
+                    >
+                      {profile.initials}
+                    </div>
+                  )}
+                </div>
+
+                {/* Admin-Only Local File Upload & Revert Controls */}
+                {isAdmin && (
+                  <div className="absolute right-0 bottom-0 z-20 flex items-center gap-1.5">
+                    <input
+                      ref={portraitInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleQuickPortraitUpload(e)}
+                      className="sr-only"
+                      aria-label="Upload profile photo"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingPortrait}
+                      onClick={() => portraitInputRef.current?.click()}
+                      title={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
+                      aria-label={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-[#061B49] text-white shadow transition-colors hover:bg-white hover:text-[#061B49] disabled:opacity-60 cursor-pointer"
+                    >
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    {hasLocalPortrait && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPortraitNotice(null);
+                          resetLocalPortrait();
+                        }}
+                        title="Remove uploaded photo"
+                        aria-label="Remove uploaded photo"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-[#7A0B20] text-white shadow transition-colors hover:bg-white hover:text-[#061B49] cursor-pointer"
+                      >
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Seam Node Dot Exiting Bottom of Avatar Ring */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-2 left-1/2 z-20 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[#061B49] bg-white shadow-[0_0_16px_rgba(255,255,255,0.85)]"
+                />
+              </motion.div>
+
+              {/* Quiet Identity Anchor Caption */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.12, ease: EASE_SMOOTH }}
+                className="min-w-0 text-left lg:text-center"
+              >
+                <p className="text-lg font-bold tracking-tight text-white sm:text-xl">
+                  {profile.name}
+                </p>
+                <p className="mt-0.5 text-sm text-white/80">
+                  AI Systems Engineer
+                </p>
+                <p className="mt-1 font-mono text-xs text-white/65 truncate">
+                  {profile.email}
+                </p>
+                {portraitNotice && (
+                  <p role="alert" className="mt-2 font-mono text-[11px] text-[#FFD6DE]">
+                    {portraitNotice}
+                  </p>
+                )}
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Left 7 Columns on Desktop: Editorial Headline & Single Primary Action */}
+          <div className="order-2 lg:order-1 lg:col-span-7">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_SMOOTH }}
+              transition={{ duration: 0.42, ease: EASE_SMOOTH }}
               className="font-mono text-xs font-medium tracking-wide text-white/80 sm:text-sm"
             >
-              AI Systems Engineer · Kathmandu &amp; Global
+              Kathmandu, Nepal · Available Worldwide
             </motion.p>
 
             <motion.h1
               id="hero-title"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06, ease: EASE_SMOOTH }}
-              className="mt-5 text-[clamp(2.35rem,5vw,4.35rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white"
+              transition={{ duration: 0.52, delay: 0.06, ease: EASE_SMOOTH }}
+              className="mt-4 text-[clamp(2.35rem,5.2vw,4.35rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white"
             >
-              Intelligent systems, crafted with architectural depth.
+              One continuous thread from intent to intelligent software.
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.14, ease: EASE_SMOOTH }}
+              transition={{ duration: 0.48, delay: 0.14, ease: EASE_SMOOTH }}
               className="mt-6 max-w-xl text-base leading-relaxed text-white/84 sm:text-lg"
             >
-              I am <span className="font-semibold text-white">Navaraj Bot</span>. Rather than
-              writing traditional boilerplate by hand, I design and ship modern web
-              platforms and AI-driven applications by orchestrating intelligent agents—focused
-              on clarity, speed, and dependable execution.
+              I am <span className="font-semibold text-white">Navaraj Bot</span>. Starting from
+              the profile node here, follow the ribbon through the AI orchestration pipeline,
+              technical capabilities, shipped systems, and experience behind every project I build.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.22, ease: EASE_SMOOTH }}
+              transition={{ duration: 0.45, delay: 0.22, ease: EASE_SMOOTH }}
               className="mt-9 flex flex-wrap items-center gap-6"
             >
               <motion.a
@@ -133,217 +230,24 @@ export default function Hero() {
               </motion.a>
 
               <a
-                href="#architecture"
-                className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-white/85 transition-colors hover:text-white"
+                href="#pathway"
+                className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-white/86 transition-colors hover:text-white"
               >
-                Scroll the layers
+                Follow the ribbon
                 <ArrowDown
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
                   aria-hidden="true"
                 />
               </a>
             </motion.div>
-          </motion.div>
-
-          {/* Right 5 Columns: 3 Stacked Scroll-Reactive Frosted Glass Neural Planes */}
-          <div className="relative mx-auto w-full max-w-[440px] lg:col-span-5 lg:max-w-none">
-            <div className="relative min-h-[380px] sm:min-h-[430px] lg:min-h-[460px]">
-              {/* Scroll-Drawn Vector Conduit Linking Stacked Glass Neural Plates */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 420 460"
-                fill="none"
-                className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-              >
-                <motion.path
-                  d="M360 36 C395 110, 320 155, 210 190 C105 225, 45 270, 95 365"
-                  stroke="rgba(255,255,255,0.45)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  style={{ pathLength: conduitDraw }}
-                />
-                <motion.path
-                  d="M72 48 C150 110, 275 130, 330 225 C375 300, 320 385, 225 425"
-                  stroke="rgba(6,27,73,0.68)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  style={{ pathLength: conduitDraw }}
-                />
-                <motion.circle
-                  cx="360"
-                  cy="36"
-                  r="4"
-                  fill="#FFFFFF"
-                  style={{ scale: conduitDraw, opacity: conduitDraw }}
-                />
-                <motion.circle
-                  cx="210"
-                  cy="190"
-                  r="4.5"
-                  fill="#061B49"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
-                  style={{ scale: conduitDraw }}
-                />
-              </svg>
-
-              {/* Back Plane: Deep Blue Data Architecture Layer */}
-              <motion.div
-                aria-hidden="true"
-                style={{ y: backPlaneY, scale: backPlaneScale, opacity: backPlaneOpacity }}
-                className="glass-blue-plane absolute top-0 right-0 left-6 z-[1] rounded-2xl p-5 will-change-transform sm:left-10"
-              >
-                <div className="flex items-center justify-between font-mono text-[11px] text-white/65">
-                  <span>layer_03 · cloud_runtime</span>
-                  <span>edge</span>
-                </div>
-                <pre className="mt-3 overflow-hidden font-mono text-[11px] leading-relaxed text-white/75">
-{`deploy({
-  region: "global-edge",
-  cache:  "adaptive",
-  uptime: "99.98%"
-});`}
-                </pre>
-              </motion.div>
-
-              {/* Middle Plane: Frosted Glass Neural Orchestration Layer */}
-              <motion.div
-                aria-hidden="true"
-                style={{
-                  y: midPlaneY,
-                  x: midPlaneX,
-                  scale: midPlaneScale,
-                  opacity: midPlaneOpacity,
-                }}
-                className="glass-plane absolute top-20 right-4 left-2 z-[2] rounded-2xl p-5 will-change-transform sm:top-24 sm:right-6 sm:left-4"
-              >
-                <div className="flex items-center justify-between font-mono text-[11px] text-white/80">
-                  <span>layer_02 · agent_graph</span>
-                  <span>rag + eval</span>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-1.5 font-mono text-[10px] text-white/90 sm:gap-2">
-                  <div className="rounded-lg border border-white/15 bg-[#061B49]/45 px-2.5 py-2">
-                    ingest
-                  </div>
-                  <div className="rounded-lg border border-white/15 bg-[#061B49]/45 px-2.5 py-2">
-                    reason
-                  </div>
-                  <div className="rounded-lg border border-white/15 bg-white/12 px-2.5 py-2">
-                    ship
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Front Plane: Identity & Local Portrait / Monogram Card */}
-              <motion.div
-                style={{ y: frontPlaneY, scale: frontPlaneScale, rotate: frontPlaneRotate }}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: EASE_SMOOTH }}
-                className="glass-plane-strong absolute right-1 bottom-0 left-0 z-[3] rounded-2xl p-5 will-change-transform sm:right-10 sm:p-7"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="relative shrink-0">
-                    <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-white/40 bg-[#061B49] shadow-lg sm:h-24 sm:w-24">
-                      {hasValidLocalPortrait ? (
-                        <img
-                          src={profile.headshotSrc}
-                          alt={`Portrait of ${profile.name}`}
-                          width={192}
-                          height={192}
-                          loading="eager"
-                          fetchPriority="high"
-                          decoding="async"
-                          onError={() => setImageError(true)}
-                          className="h-full w-full object-cover object-[50%_25%]"
-                        />
-                      ) : (
-                        <div
-                          role="img"
-                          aria-label={`${profile.name} monogram`}
-                          className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#061B49] to-[#0C2C70] font-mono text-2xl font-semibold text-white"
-                        >
-                          {profile.initials}
-                        </div>
-                      )}
-                    </div>
-
-                    {isAdmin && (
-                      <div className="absolute -right-1 -bottom-1 flex items-center gap-1">
-                        <input
-                          ref={portraitInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => void handleQuickPortraitUpload(e)}
-                          className="sr-only"
-                          aria-label="Upload profile photo"
-                        />
-                        <button
-                          type="button"
-                          disabled={uploadingPortrait}
-                          onClick={() => portraitInputRef.current?.click()}
-                          title={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
-                          aria-label={hasLocalPortrait ? 'Replace profile photo' : 'Upload profile photo'}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/50 bg-[#061B49] text-white shadow transition-colors hover:bg-white hover:text-[#061B49] disabled:opacity-60 cursor-pointer"
-                        >
-                          <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        {hasLocalPortrait && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPortraitNotice(null);
-                              resetLocalPortrait();
-                            }}
-                            title="Remove uploaded photo"
-                            aria-label="Remove uploaded photo"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/50 bg-[#7A0B20] text-white shadow transition-colors hover:bg-white hover:text-[#061B49] cursor-pointer"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-lg font-bold tracking-tight text-white truncate">
-                      {profile.name}
-                    </p>
-                    <p className="mt-0.5 text-sm text-white/80">
-                      AI Software Engineer
-                    </p>
-                    <p className="mt-1 font-mono text-[11px] text-white/65 truncate">
-                      {profile.email}
-                    </p>
-                  </div>
-                </div>
-
-                {portraitNotice && (
-                  <p role="alert" className="mt-3 font-mono text-[11px] text-[#FFD6DE]">
-                    {portraitNotice}
-                  </p>
-                )}
-
-                <div className="mt-5 border-t border-white/15 pt-4 font-mono text-xs leading-relaxed text-white/85">
-                  <div className="flex items-center justify-between text-white/65">
-                    <span>layer_01 · interface</span>
-                    <span>active</span>
-                  </div>
-                  <p className="mt-2 text-white">
-                    Prompt-driven architecture translated into fast, responsive products.
-                  </p>
-                </div>
-              </motion.div>
-            </div>
           </div>
         </div>
 
-        {/* Full-Width Key Metrics Strip Below Hero Split (Unboxed Hairlines + Tabular Numerals) */}
+        {/* Full-Width Unboxed Metrics Strip Along a Subtle Navy-White Hairline */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.3, ease: EASE_SMOOTH }}
+          transition={{ duration: 0.52, delay: 0.28, ease: EASE_SMOOTH }}
           className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/20 pt-8 sm:mt-20 lg:grid-cols-4"
         >
           {stats.slice(0, 4).map((stat, idx) => (

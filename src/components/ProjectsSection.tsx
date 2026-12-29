@@ -92,27 +92,41 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative overflow-x-clip border-t border-white/15 py-20 sm:py-28"
+      className="relative z-10 overflow-x-clip py-20 sm:py-28"
     >
-      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1240px] pl-12 pr-5 sm:pl-14 sm:pr-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
-            <p className="font-mono text-xs font-medium tracking-wide text-white/80">
-              Selected Work
-            </p>
-            <h2
-              id="projects-heading"
-              className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl"
-            >
-              Case studies &amp; shipped systems.
-            </h2>
+          <div className="relative max-w-xl lg:flex lg:items-center lg:gap-6">
+            <span
+              data-ribbon-anchor="projects"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-3 -left-[34px] h-4 w-4 shrink-0 sm:-left-[42px] lg:hidden"
+            />
+            <div className="hidden lg:order-2 lg:flex lg:items-center lg:justify-center lg:pl-4">
+              <span
+                data-ribbon-anchor="projects"
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0"
+              />
+            </div>
+            <div className="lg:order-1">
+              <p className="font-mono text-xs font-medium tracking-wide text-white/80">
+                Selected Work
+              </p>
+              <h2
+                id="projects-heading"
+                className="mt-2.5 text-3xl font-bold tracking-tight text-white sm:text-4xl"
+              >
+                Case studies &amp; shipped systems.
+              </h2>
+            </div>
           </div>
 
           {/* Interactive Category Filter Control */}
           <div
             role="tablist"
             aria-label="Filter projects by category"
-            className="glass-blue-plane flex flex-wrap items-center gap-1 rounded-xl p-1"
+            className="flex flex-wrap items-center gap-1 border-b border-white/18 pb-1.5"
           >
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category;
@@ -173,9 +187,9 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
           </p>
         </div>
 
-        {/* Frosted Glass Case Study Grid (Zero Pill Metadata) */}
+        {/* Open Hairline Case Study Index (Zero Heavy Cards, Zero Pill Metadata) */}
         {visibleProjects.length === 0 ? (
-          <div className="glass-plane mt-10 flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
+          <div className="mt-10 flex flex-col items-center justify-center border-y border-white/18 px-6 py-14 text-center">
             <h3 className="text-base font-bold text-white">No matching projects found</h3>
             <p className="mt-1.5 max-w-md text-sm text-white/75">
               Try another keyword or clear your filters to view all work.
@@ -211,9 +225,9 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
                     delay: (index % 3) * 0.05,
                     ease: EASE_SMOOTH,
                   }}
-                  className="glass-plane-strong group flex flex-col overflow-hidden rounded-2xl transition-colors hover:border-white/45"
+                  className="group flex flex-col border-b border-white/18 pb-6"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#061B49]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#061B49]">
                     <ProjectThumbnail
                       src={project.thumbnail}
                       alt={project.thumbnailAlt}
@@ -221,21 +235,21 @@ export default function ProjectsSection({ onSelectProject }: ProjectsSectionProp
                     />
                   </div>
 
-                  <div className="flex flex-1 flex-col p-6">
+                  <div className="flex flex-1 flex-col pt-5">
                     {/* Clean Unboxed Metadata */}
-                    <p className="font-mono text-[11px] text-white/70 tabular-nums">
+                    <p className="font-mono text-[11px] text-white/72 tabular-nums">
                       {project.category} · {project.year}
                     </p>
 
-                    <h3 className="mt-2.5 text-lg font-bold leading-snug text-white">
+                    <h3 className="mt-2 text-lg font-bold leading-snug text-white">
                       {project.title}
                     </h3>
 
-                    <p className="mt-2.5 flex-1 text-sm leading-relaxed text-white/78">
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-white/80">
                       {project.shortSummary}
                     </p>
 
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+                    <div className="mt-5 flex items-center justify-between gap-3 pt-2">
                       <p className="truncate font-mono text-[11px] text-white/65">
                         {project.tags.slice(0, 3).join(' · ')}
                       </p>

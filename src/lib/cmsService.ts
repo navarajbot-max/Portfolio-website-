@@ -27,7 +27,13 @@ import {
   type SkillGroup,
   type StatItem,
 } from '../data/siteContent';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  auth,
+  db,
+  ensureFirestoreNetwork,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
 import {
   createSafeDocId,
   LIMITS,
@@ -417,6 +423,7 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
 export async function saveProfile(data: SiteProfileData): Promise<void> {
   const path = 'siteContent/profile';
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'siteContent', 'profile'), {
       name: sanitizeText(data.name, LIMITS.name),
       initials: sanitizeText(data.initials, LIMITS.initials),
@@ -445,6 +452,7 @@ export async function saveProfile(data: SiteProfileData): Promise<void> {
 export async function saveAbout(data: SiteAboutData): Promise<void> {
   const path = 'siteContent/about';
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'siteContent', 'about'), {
       eyebrow: sanitizeText(data.eyebrow, LIMITS.eyebrow),
       heading: sanitizeText(data.heading, LIMITS.heading),
@@ -477,6 +485,7 @@ export async function saveAbout(data: SiteAboutData): Promise<void> {
 export async function saveStats(items: StatItem[]): Promise<void> {
   const path = 'siteContent/stats';
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'siteContent', 'stats'), {
       items: items.slice(0, LIMITS.statsMax).map((s) => ({
         value: sanitizeText(s.value, 24),
@@ -494,6 +503,7 @@ export async function saveStats(items: StatItem[]): Promise<void> {
 export async function saveSettings(data: SiteSettingsData): Promise<void> {
   const path = 'siteContent/settings';
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'siteContent', 'settings'), {
       siteTitle: sanitizeText(data.siteTitle, LIMITS.siteTitle),
       seoDescription: sanitizeText(data.seoDescription, LIMITS.seoDescription),
@@ -517,6 +527,7 @@ export async function saveProject(project: ManagedProject): Promise<string> {
     : slugifyDocId(project.title, 'project');
   const path = `projects/${id}`;
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'projects', id), {
       title: sanitizeText(project.title, LIMITS.projectTitle),
       category: project.category,
@@ -555,6 +566,7 @@ export async function saveProject(project: ManagedProject): Promise<string> {
 export async function deleteProject(projectId: string): Promise<void> {
   const path = `projects/${projectId}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'projects', projectId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -567,6 +579,7 @@ export async function saveService(service: ManagedService): Promise<string> {
     : slugifyDocId(service.title, 'service');
   const path = `services/${id}`;
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'services', id), {
       title: sanitizeText(service.title, LIMITS.serviceTitle),
       icon: service.icon,
@@ -588,6 +601,7 @@ export async function saveService(service: ManagedService): Promise<string> {
 export async function deleteService(serviceId: string): Promise<void> {
   const path = `services/${serviceId}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'services', serviceId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -600,6 +614,7 @@ export async function saveCertification(cert: ManagedCertification): Promise<str
     : slugifyDocId(cert.title, 'cert');
   const path = `certifications/${id}`;
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'certifications', id), {
       title: sanitizeText(cert.title, LIMITS.certTitle),
       issuer: sanitizeText(cert.issuer, LIMITS.certIssuer),
@@ -620,6 +635,7 @@ export async function saveCertification(cert: ManagedCertification): Promise<str
 export async function deleteCertification(certId: string): Promise<void> {
   const path = `certifications/${certId}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'certifications', certId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -656,6 +672,7 @@ export async function submitPublicInquiry(input: {
   const id = createSafeDocId('inq');
   const path = `inquiries/${id}`;
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'inquiries', id), {
       name: sanitizeText(input.name, LIMITS.inquiryName),
       email: sanitizeText(input.email, LIMITS.email),
@@ -697,6 +714,7 @@ export async function logAssistantInteraction(input: {
 export async function fetchInquiries(): Promise<InquiryRecord[]> {
   const path = 'inquiries';
   try {
+    await ensureFirestoreNetwork();
     const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
     const snap = await getDocs(q);
     return snap.docs.map((docSnap) => {
@@ -725,6 +743,7 @@ export async function updateInquiry(
 ): Promise<void> {
   const path = `inquiries/${inquiryId}`;
   try {
+    await ensureFirestoreNetwork();
     await updateDoc(doc(db, 'inquiries', inquiryId), {
       status: updates.status,
       adminNotes: sanitizeText(updates.adminNotes, LIMITS.inquiryNotesMax),
@@ -738,6 +757,7 @@ export async function updateInquiry(
 export async function deleteInquiry(inquiryId: string): Promise<void> {
   const path = `inquiries/${inquiryId}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'inquiries', inquiryId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -747,6 +767,7 @@ export async function deleteInquiry(inquiryId: string): Promise<void> {
 export async function fetchAssistantInteractions(): Promise<AssistantInteractionRecord[]> {
   const path = 'assistantInteractions';
   try {
+    await ensureFirestoreNetwork();
     const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
     const snap = await getDocs(q);
     return snap.docs.map((docSnap) => {
@@ -767,6 +788,7 @@ export async function fetchAssistantInteractions(): Promise<AssistantInteraction
 export async function deleteAssistantInteraction(interactionId: string): Promise<void> {
   const path = `assistantInteractions/${interactionId}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'assistantInteractions', interactionId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
@@ -785,6 +807,7 @@ export async function checkIsCoAdmin(uid: string): Promise<boolean> {
 export async function fetchAdminUsers(): Promise<AdminUserRecord[]> {
   const path = 'admins';
   try {
+    await ensureFirestoreNetwork();
     const snap = await getDocs(query(collection(db, path), limit(25)));
     return snap.docs.map((docSnap) => {
       const d = docSnap.data();
@@ -809,6 +832,7 @@ export async function addAdminUser(input: {
   const cleanUid = input.uid.trim();
   const path = `admins/${cleanUid}`;
   try {
+    await ensureFirestoreNetwork();
     await setDoc(doc(db, 'admins', cleanUid), {
       uid: cleanUid,
       email: sanitizeText(input.email, LIMITS.email),
@@ -824,6 +848,7 @@ export async function addAdminUser(input: {
 export async function removeAdminUser(uid: string): Promise<void> {
   const path = `admins/${uid}`;
   try {
+    await ensureFirestoreNetwork();
     await deleteDoc(doc(db, 'admins', uid));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
