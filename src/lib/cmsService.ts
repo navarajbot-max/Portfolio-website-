@@ -211,7 +211,7 @@ export const DEFAULT_SETTINGS_DATA: SiteSettingsData = {
   assistantGreeting:
     "Hi! I'm Navaraj's AI Assistant. Ask about services, projects, availability, or how to get in touch.",
   assistantFallback:
-    'Thanks for your question! For project-specific details, please use the contact form below or email navarajbot@gmail.com.',
+    'Thanks for your question! For project-specific details, please use the contact form below or email navrajbot@gmail.com.',
   footerTagline:
     'AI Software Engineer & Web Developer crafting modern, reliable web and mobile experiences.',
 };

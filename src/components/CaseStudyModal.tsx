@@ -77,14 +77,9 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
             {/* Sticky Header */}
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border-subtle bg-surface/95 px-6 py-5 backdrop-blur-sm sm:px-8">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-crimson-soft px-2.5 py-0.5 text-xs font-bold text-crimson">
-                    {categoryLabel(project.category)}
-                  </span>
-                  <span className="rounded-full bg-navy/8 px-2.5 py-0.5 text-xs font-semibold text-navy">
-                    {project.client} · {project.year}
-                  </span>
-                </div>
+                <p className="font-mono text-xs font-medium text-crimson">
+                  {categoryLabel(project.category)} · {project.client} · {project.year}
+                </p>
                 <h2
                   id="case-study-modal-title"
                   className="mt-2 text-xl font-extrabold tracking-tight text-navy sm:text-2xl"

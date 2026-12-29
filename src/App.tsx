@@ -7,24 +7,23 @@ import { MotionConfig } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import AboutSection from './components/AboutSection';
 import AdminPanel from './components/admin/AdminPanel';
-import AIAssistantWidget from './components/AIAssistantWidget';
 import CaseStudyModal from './components/CaseStudyModal';
-import CertificationsSection from './components/CertificationsSection';
 import ContactSection from './components/ContactSection';
 import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
-import InitiativesSection from './components/InitiativesSection';
 import Navbar from './components/Navbar';
+import NeuralBackgroundCanvas from './components/NeuralBackgroundCanvas';
+import NeuralJourneySection from './components/NeuralJourneySection';
+import NeuralScrollDivider from './components/NeuralScrollDivider';
 import ProjectsSection from './components/ProjectsSection';
-import ServicesSection from './components/ServicesSection';
-import StatsStrip from './components/StatsStrip';
+import SkillsExplorerSection from './components/SkillsExplorerSection';
 import { LanguageProvider } from './context/LanguageContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { type ProjectCaseStudy } from './data/siteContent';
 
-const SECTION_IDS = ['top', 'initiatives', 'about', 'projects', 'services', 'credentials', 'contact'];
+const SECTION_IDS = ['top', 'architecture', 'skills', 'projects', 'about', 'contact'];
 
 function PortfolioShell() {
   const { settings } = useSiteData();
@@ -34,7 +33,6 @@ function PortfolioShell() {
     () => typeof window !== 'undefined' && window.location.hash === '#admin',
   );
 
-  // Allow opening the admin panel directly via #admin URL hash
   useEffect(() => {
     const syncHash = () => {
       if (window.location.hash === '#admin') {
@@ -59,7 +57,6 @@ function PortfolioShell() {
     }
   };
 
-  // Keep canonical and og:url synced to the live origin
   useEffect(() => {
     const currentUrl = `${window.location.origin}${window.location.pathname}`;
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -68,7 +65,6 @@ function PortfolioShell() {
     if (ogUrl) ogUrl.content = currentUrl;
   }, []);
 
-  // Scroll-spy for active nav underline
   useEffect(() => {
     const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => Boolean(el),
@@ -92,33 +88,34 @@ function PortfolioShell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-surface text-text-primary">
+    <div className="relative min-h-screen overflow-x-clip text-white">
+      <NeuralBackgroundCanvas />
+
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       {settings.showAnnouncement && settings.announcementText && (
-        <div className="bg-emerald-dark px-4 py-2 text-center text-xs font-semibold text-gold-light border-b border-gold/25">
+        <div className="relative z-40 border-b border-white/15 bg-[#061B49] px-4 py-2 text-center text-xs font-medium text-white">
           {settings.announcementText}
         </div>
       )}
 
       <Navbar activeSection={activeSection} />
 
-      <main id="main-content">
+      <main id="main-content" className="relative z-10">
         <Hero />
-        <InitiativesSection />
-        <StatsStrip />
-        <AboutSection />
+        <NeuralScrollDivider />
+        <NeuralJourneySection />
+        <NeuralScrollDivider flip />
+        <SkillsExplorerSection />
         <ProjectsSection onSelectProject={setSelectedProject} />
-        <ServicesSection />
-        <CertificationsSection />
+        <NeuralScrollDivider />
+        <AboutSection />
         <ContactSection />
       </main>
 
       <Footer onOpenAdmin={handleOpenAdmin} />
-
-      <AIAssistantWidget />
 
       <CaseStudyModal
         project={selectedProject}

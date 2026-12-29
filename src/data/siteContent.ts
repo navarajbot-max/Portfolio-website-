@@ -81,9 +81,9 @@ export const PROFILE = {
   headshotSrc: '',
   headshotAlt: 'Navaraj Bot profile portrait',
   headshotHint: 'Upload your photo',
-  email: 'navarajbot@gmail.com',
-  location: 'San Francisco Bay Area · Available Worldwide',
-  availability: 'Open for select projects & engineering roles',
+  email: 'navrajbot@gmail.com',
+  location: 'Kathmandu, Nepal · Available Worldwide',
+  availability: 'Open for select AI & web engineering engagements',
   responseTime: 'Replies within 1 business day',
   socials: {
     github: 'https://github.com/navarajbot',
@@ -463,7 +463,7 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
     chipLabel: 'How to Contact',
     keywords: ['contact', 'email', 'reach', 'message', 'linkedin', 'github', 'talk'],
     reply:
-      'You can email Navaraj directly at navarajbot@gmail.com or submit your project details using the contact form below—include your project type and target timeline for the fastest response.',
+      'You can email Navaraj directly at navrajbot@gmail.com or submit your project details using the contact form below—include your project type and target timeline for the fastest response.',
     jumpTarget: 'contact',
     jumpLabel: 'Go to Contact Form',
   },

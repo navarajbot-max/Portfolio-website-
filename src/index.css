@@ -2,146 +2,100 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Typography: Poppins for English + Noto Sans Devanagari for Nepali */
-  --font-sans: "Poppins", "Noto Sans Devanagari", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", "Noto Sans Devanagari", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Typography: Inter / Helvetica for headings & UI + JetBrains Mono for technical content */
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Helvetica Neue", Helvetica, "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Nepal National & Himalayan Palette */
-  --color-himalaya-navy: #0b1d3a;
-  --color-himalaya-mid: #1d3f6e;
-  --color-himalaya-sky: #6b93b8;
-  --color-nepal-crimson: #dc143c;
-  --color-nepal-crimson-dark: #b01030;
-  --color-nepal-crimson-soft: #fdecef;
-  --color-nepal-blue: #003893;
-  --color-nepal-blue-dark: #00286b;
-  --color-nepal-blue-soft: #eaf0fa;
+  /* Nepal Flag Inspired Core Palette: Deep Crimson Red, Deep Blue, Pure White */
+  --color-crimson-bg: #7a0b20;
+  --color-crimson-deep: #5a0616;
+  --color-crimson-mid: #961028;
+  --color-crimson-bright: #c41634;
+  --color-nepal-crimson: #c41634;
+  --color-nepal-crimson-dark: #8f0e25;
+  --color-nepal-crimson-soft: #fce8ec;
 
-  /* Harmonized semantic aliases used across existing components & admin panel */
-  --color-emerald-deep: #0b1d3a;
-  --color-emerald-rich: #003893;
-  --color-emerald-dark: #071429;
-  --color-espresso: #0b1d3a;
-  --color-espresso-soft: #1f3251;
-  --color-gold: #dc143c;
-  --color-gold-btn: #dc143c;
-  --color-gold-hover: #b01030;
+  --color-nepal-blue: #061b49;
+  --color-nepal-blue-mid: #0c2c70;
+  --color-nepal-blue-bright: #1846a8;
+  --color-nepal-blue-soft: #e8eefb;
+
+  /* Harmonized semantic aliases (preserving compatibility with Admin Panel & modals) */
+  --color-himalaya-navy: #061b49;
+  --color-himalaya-mid: #0c2c70;
+  --color-himalaya-sky: #8eb4f0;
+  --color-emerald-deep: #061b49;
+  --color-emerald-rich: #0c2c70;
+  --color-emerald-dark: #041232;
+  --color-espresso: #061b49;
+  --color-espresso-soft: #1a3366;
+  --color-gold: #c41634;
+  --color-gold-btn: #c41634;
+  --color-gold-hover: #961028;
   --color-gold-light: #ffd5dc;
-  --color-gold-soft: #fdecef;
+  --color-gold-soft: #fce8ec;
 
-  --color-navy: #0b1d3a;
-  --color-navy-light: #003893;
-  --color-navy-muted: #071429;
-  --color-crimson: #dc143c;
-  --color-crimson-hover: #b01030;
-  --color-crimson-soft: #fdecef;
-  --color-crimson-text-on-dark: #ffccd5;
+  --color-navy: #061b49;
+  --color-navy-light: #0c2c70;
+  --color-navy-muted: #041232;
+  --color-crimson: #c41634;
+  --color-crimson-hover: #961028;
+  --color-crimson-soft: #fce8ec;
+  --color-crimson-text-on-dark: #ffd6de;
 
+  /* Light modal / white structural sheet tokens (high contrast on Deep Blue typography) */
   --color-surface: #ffffff;
-  --color-slate-band: #f4f7fb;
-  --color-border-subtle: #dce4ef;
-  --color-text-primary: #0f1f38;
-  --color-text-secondary: #43556f;
-  --color-text-muted: #5c6f89;
+  --color-slate-band: #f3f6fc;
+  --color-border-subtle: #d6e0f0;
+  --color-text-primary: #061b49;
+  --color-text-secondary: #2e4268;
+  --color-text-muted: #4e6287;
 
-  --shadow-card: 0 2px 6px rgba(11, 29, 58, 0.05), 0 12px 30px -14px rgba(0, 56, 147, 0.14);
-  --shadow-card-hover: 0 10px 24px rgba(11, 29, 58, 0.1), 0 24px 44px -16px rgba(220, 20, 60, 0.25);
-  --shadow-floating: 0 16px 40px -10px rgba(11, 29, 58, 0.36), 0 4px 12px rgba(0, 56, 147, 0.16);
-}
-
-/* Dark Mode Palette Overrides (Deep Himalayan Midnight Theme via CSS Variables) */
-[data-theme="dark"] {
-  --color-surface: #0a1628;
-  --color-slate-band: #10213b;
-  --color-border-subtle: #1e3557;
-  --color-text-primary: #f1f5fb;
-  --color-text-secondary: #c2cfe2;
-  --color-text-muted: #93a8c7;
-
-  --color-espresso: #f1f5fb;
-  --color-espresso-soft: #d5e0ef;
-  --color-emerald-deep: #15407e;
-  --color-emerald-rich: #1e56aa;
-  --color-gold-soft: rgba(220, 20, 60, 0.18);
-  --color-crimson-soft: rgba(220, 20, 60, 0.18);
-  --color-nepal-crimson-soft: rgba(220, 20, 60, 0.18);
-  --color-nepal-blue-soft: rgba(37, 99, 235, 0.2);
-
-  --shadow-card: 0 4px 14px rgba(2, 8, 20, 0.42), 0 14px 34px -14px rgba(0, 20, 56, 0.58);
-  --shadow-card-hover: 0 12px 28px rgba(2, 8, 20, 0.55), 0 24px 46px -14px rgba(220, 20, 60, 0.28);
-  --shadow-floating: 0 18px 44px -10px rgba(2, 8, 20, 0.7), 0 4px 14px rgba(0, 56, 147, 0.28);
-}
-
-/* Ensure accent text remains WCAG AA crisp on dark midnight surfaces */
-[data-theme="dark"] .text-navy {
-  color: var(--color-text-primary);
-}
-[data-theme="dark"] .hover\:text-navy:hover {
-  color: #a8d2ff;
-}
-[data-theme="dark"] .bg-navy\/8 {
-  background-color: rgba(142, 194, 255, 0.14);
-}
-[data-theme="dark"] .border-navy\/20 {
-  border-color: var(--color-border-subtle);
-}
-[data-theme="dark"] .hover\:border-navy:hover {
-  border-color: #8ec2ff;
-}
-[data-theme="dark"] .text-crimson {
-  color: #ff7a92;
-}
-[data-theme="dark"] .hover\:text-crimson:hover {
-  color: #ffa3b3;
-}
-[data-theme="dark"] .text-emerald-deep {
-  color: #8ec2ff;
-}
-[data-theme="dark"] .hover\:text-emerald-deep:hover,
-[data-theme="dark"] .group:hover .group-hover\:text-emerald-deep {
-  color: #a8d2ff;
-}
-[data-theme="dark"] .text-gold-btn {
-  color: #ff7a92;
-}
-[data-theme="dark"] .hover\:text-gold-hover:hover {
-  color: #ffa3b3;
-}
-[data-theme="dark"] .bg-emerald-deep\/10 {
-  background-color: rgba(142, 194, 255, 0.14);
+  --shadow-glass: 0 24px 60px -20px rgba(4, 14, 38, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-glass-soft: 0 14px 36px -16px rgba(4, 14, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --shadow-card: 0 10px 30px -16px rgba(4, 14, 38, 0.45);
+  --shadow-card-hover: 0 20px 44px -18px rgba(4, 14, 38, 0.62);
+  --shadow-floating: 0 20px 48px -12px rgba(4, 14, 38, 0.58);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    background-color: var(--color-crimson-deep);
+    color: #ffffff;
     font-family: var(--font-sans);
-    transition: background-color 220ms ease, color 220ms ease;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: clip;
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
-    line-height: 1.65;
-    transition: background-color 220ms ease, color 220ms ease;
+    min-height: 100vh;
+    background: linear-gradient(
+      172deg,
+      #5a0616 0%,
+      #7a0b20 34%,
+      #8b0e25 64%,
+      #590616 100%
+    );
+    color: #ffffff;
+    line-height: 1.6;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
 
   section[id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 4.5rem;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-nepal-crimson);
+    outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
 }
@@ -156,8 +110,9 @@
   left: 1rem;
   z-index: 100;
   padding: 0.625rem 1rem;
-  background-color: var(--color-nepal-crimson);
+  background-color: #061b49;
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: 0.5rem;
@@ -167,129 +122,56 @@
   top: 1rem;
 }
 
-/* Himalayan Hero Gradient */
-.hero-himalaya-bg {
-  background: linear-gradient(180deg, #0b1d3a 0%, #1c3f6e 48%, #6b93b8 100%);
+/* Signature Nepal Crimson-Blue-White Glassmorphic Surface Utilities */
+.glass-plane {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-glass-soft);
 }
 
-/* Swaying Rhododendron (Lali Gurans) Clusters */
-@keyframes swayRhododendron {
-  0%, 100% {
-    rotate: -2.5deg;
-    translate: 0 0;
-  }
-  50% {
-    rotate: 2.5deg;
-    translate: 0 -8px;
-  }
+.glass-plane-strong {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(6, 27, 73, 0.38) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-glass);
 }
 
-@keyframes swayRhododendronAlt {
-  0%, 100% {
-    rotate: 2.5deg;
-    translate: 0 0;
-  }
-  50% {
-    rotate: -2.5deg;
-    translate: 0 8px;
-  }
+.glass-blue-plane {
+  background: linear-gradient(
+    150deg,
+    rgba(6, 27, 73, 0.88) 0%,
+    rgba(12, 44, 112, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-glass);
 }
 
-.rhododendron-sway {
-  transform-origin: bottom left;
-  animation: swayRhododendron 6.2s ease-in-out infinite;
-  will-change: rotate, translate;
+.glass-white-slab {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(6, 27, 73, 0.14);
+  color: #061b49;
+  box-shadow: 0 24px 64px -22px rgba(4, 14, 38, 0.55);
 }
 
-.rhododendron-sway-top {
-  transform-origin: top left;
-  animation: swayRhododendronAlt 6.8s ease-in-out infinite;
-  will-change: rotate, translate;
-}
-
-.rhododendron-photo-blend {
-  mix-blend-mode: lighten;
-  filter: contrast(1.1) brightness(1.05) saturate(1.08);
-  -webkit-mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
-  mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
-}
-
-/* Subtle Drifting Clouds */
-@keyframes cloudDriftSlow {
-  0% {
-    transform: translateX(-8%);
-  }
-  50% {
-    transform: translateX(8%);
-  }
-  100% {
-    transform: translateX(-8%);
-  }
-}
-
-/* Continuous Seamless Looping Clouds Drifting Across the Sky */
-@keyframes cloudLoopDrift {
-  0% {
-    transform: translate3d(-115%, 0, 0);
-    opacity: 0;
-  }
-  8% {
-    opacity: var(--cloud-opacity, 0.22);
-  }
-  92% {
-    opacity: var(--cloud-opacity, 0.22);
-  }
-  100% {
-    transform: translate3d(108vw, 0, 0);
-    opacity: 0;
-  }
-}
-
-.cloud-loop-drift {
-  animation: cloudLoopDrift var(--cloud-duration, 62s) linear var(--cloud-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-
-.cloud-drift-slow {
-  animation: cloudDriftSlow 26s ease-in-out infinite;
-  will-change: transform;
-}
-
-.cloud-drift-fast {
-  animation: cloudDriftSlow 18s ease-in-out infinite reverse;
-  will-change: transform;
-}
-
-/* Drifting Rhododendron (Lali Gurans) Petals Caught in Gentle Breeze */
-@keyframes petalBreezeDrift {
-  0% {
-    transform: translate3d(-10vw, -6vh, 0) rotate(0deg) scale(0.86);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.92;
-  }
-  32% {
-    transform: translate3d(24vw, 8vh, 0) rotate(105deg) scale(1);
-    opacity: 0.95;
-  }
-  58% {
-    transform: translate3d(58vw, 2vh, 0) rotate(220deg) scale(0.92);
-    opacity: 0.88;
-  }
-  84% {
-    transform: translate3d(92vw, 18vh, 0) rotate(320deg) scale(0.84);
-    opacity: 0.72;
-  }
-  100% {
-    transform: translate3d(114vw, 24vh, 0) rotate(390deg) scale(0.76);
-    opacity: 0;
-  }
-}
-
-.breeze-petal {
-  animation: petalBreezeDrift var(--petal-duration, 18s) cubic-bezier(0.37, 0, 0.63, 1) var(--petal-delay, 0s) infinite;
-  will-change: transform, opacity;
+/* Subtle Neural Grid Texture */
+.neural-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 /* Live GitHub Recent Commits Marquee Ticker */
@@ -314,61 +196,32 @@
   animation-play-state: paused;
 }
 
-/* Floating Assistant Button */
-@keyframes assistantNepalPulse {
+/* Subtle Floating Button Depth */
+@keyframes assistantFloatCalm {
   0%, 100% {
-    transform: translateY(0px);
-    box-shadow: 0 12px 28px -10px rgba(11, 29, 58, 0.45), 0 0 0 0 rgba(220, 20, 60, 0.34);
+    transform: translateY(0);
   }
   50% {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px -12px rgba(11, 29, 58, 0.5), 0 0 0 9px rgba(220, 20, 60, 0);
+    transform: translateY(-3px);
   }
 }
 
 .assistant-float {
-  animation: assistantNepalPulse 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: assistantFloatCalm 4s ease-in-out infinite;
 }
 
-/* Subtle Hero Photo Halo */
-@keyframes subtleHalo {
-  0%, 100% {
-    opacity: 0.72;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.02);
-  }
-}
-
+/* Subtle Hero Halo */
 .hero-halo {
-  animation: subtleHalo 5.5s ease-in-out infinite;
-}
-
-/* Graceful WebGL-unavailable / Reduced-Motion Radial Backdrop */
-.hero-webgl-fallback {
   background:
-    radial-gradient(ellipse 68% 52% at 72% 28%, rgba(220, 20, 60, 0.22), transparent 68%),
-    radial-gradient(ellipse 75% 58% at 24% 62%, rgba(0, 56, 147, 0.36), transparent 72%),
-    radial-gradient(ellipse 90% 44% at 50% 10%, rgba(164, 201, 240, 0.2), transparent 70%);
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(6, 27, 73, 0.55), transparent 60%);
 }
 
-/* Footer Credit Shimmer Underline & Subtle Glow on Hover */
-@keyframes footerShimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
+/* Footer Credit Underline */
 .footer-author-shimmer {
   position: relative;
   display: inline-block;
   padding-bottom: 2px;
-  transition: color 240ms ease, text-shadow 240ms ease;
 }
 
 .footer-author-shimmer::after {
@@ -377,27 +230,18 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #dc143c, #ffd5dc, #4c8dff, #dc143c);
-  background-size: 200% 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, #c41634, #ffffff, #4a7be0);
   transform: scaleX(0.35);
   transform-origin: left center;
-  opacity: 0.72;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
-}
-
-.footer-author-shimmer:hover,
-.footer-author-shimmer:focus-visible {
-  color: #ffd5dc;
-  text-shadow: 0 0 14px rgba(220, 20, 60, 0.48);
+  opacity: 0.78;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
 }
 
 .footer-author-shimmer:hover::after,
 .footer-author-shimmer:focus-visible::after {
   transform: scaleX(1);
   opacity: 1;
-  animation: footerShimmer 1.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -405,17 +249,8 @@
     scroll-behavior: auto;
   }
 
-  .assistant-float,
-  .hero-halo,
-  .rhododendron-sway,
-  .rhododendron-sway-top,
-  .cloud-drift-slow,
-  .cloud-drift-fast,
-  .cloud-loop-drift,
-  .breeze-petal,
   .github-ticker-track,
-  .footer-author-shimmer:hover::after,
-  .footer-author-shimmer:focus-visible::after {
+  .assistant-float {
     animation: none;
   }
 

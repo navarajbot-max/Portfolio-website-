@@ -7,7 +7,10 @@ const app = initializeApp(firebaseConfig);
 
 export const db = initializeFirestore(
   app,
-  { experimentalForceLongPolling: true },
+  {
+    experimentalAutoDetectLongPolling: true,
+    ignoreUndefinedProperties: true,
+  },
   firebaseConfig.firestoreDatabaseId,
 );
 export const auth = getAuth(app);
@@ -67,16 +70,41 @@ export function handleFirestoreError(
 }
 
 let connectionTested = false;
+let connectionReachable = true;
 
-export async function testConnection(): Promise<void> {
-  if (connectionTested) return;
+export async function testConnection(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    connectionReachable = false;
+    return false;
+  }
+  if (connectionTested) return connectionReachable;
   connectionTested = true;
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timeoutId = setTimeout(() => reject(new Error('the client is offline')), 6000);
+    });
+    try {
+      await Promise.race([
+        getDocFromServer(doc(db, 'siteContent', 'profile')),
+        timeoutPromise,
+      ]);
+      connectionReachable = true;
+    } finally {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    }
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      // Transient offline mode or proxy-blocked WebChannel; app gracefully uses bundled defaults
+    const code = (error as { code?: string } | null)?.code;
+    const msg = error instanceof Error ? error.message : String(error);
+    if (
+      code === 'unavailable' ||
+      code === 'deadline-exceeded' ||
+      msg.includes('the client is offline') ||
+      msg.includes('Could not reach Cloud Firestore')
+    ) {
+      connectionReachable = false;
       console.warn('Firestore is currently operating offline; using bundled portfolio content.');
     }
   }
+  return connectionReachable;
 }

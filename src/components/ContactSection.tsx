@@ -1,17 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Github,
-  Linkedin,
-  Loader2,
-  Mail,
-  MapPin,
-  Send,
-} from 'lucide-react';
-import { type FormEvent, useEffect, useId, useState } from 'react';
-import { useLanguage } from '../context/LanguageContext';
+import { Check, CheckCircle2, Copy, Loader2, Mail, Send } from 'lucide-react';
+import { type FormEvent, useId, useState } from 'react';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitPublicInquiry } from '../lib/cmsService';
 import { EMAIL_REGEX, LIMITS } from '../lib/validation';
@@ -19,36 +8,38 @@ import { EMAIL_REGEX, LIMITS } from '../lib/validation';
 interface ContactFormValues {
   name: string;
   email: string;
-  projectType: string;
   message: string;
 }
 
 type ContactErrors = Partial<Record<keyof ContactFormValues, string>>;
 
+const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
+
 export default function ContactSection() {
-  const { t, currentCode } = useLanguage();
-  const { profile, hasCustomProfile } = useSiteData();
+  const { profile } = useSiteData();
   const idPrefix = useId();
   const [values, setValues] = useState<ContactFormValues>({
     name: '',
     email: '',
-    projectType: t.contact.projectTypes[0],
     message: '',
   });
   const [errors, setErrors] = useState<ContactErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  // Sync default project type when language changes
-  useEffect(() => {
-    setValues((prev) => ({
-      ...prev,
-      projectType: t.contact.projectTypes.includes(prev.projectType)
-        ? prev.projectType
-        : t.contact.projectTypes[0],
-    }));
-  }, [t.contact.projectTypes]);
+  const contactEmail = profile.email || 'navrajbot@gmail.com';
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(contactEmail);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable in restricted context
+    }
+  };
 
   const handleChange = (field: keyof ContactFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -61,16 +52,13 @@ export default function ContactSection() {
     event.preventDefault();
     const validationErrors: ContactErrors = {};
     if (!values.name.trim() || values.name.trim().length < 2) {
-      validationErrors.name = t.contact.errorName;
+      validationErrors.name = 'Please enter your name.';
     }
     if (!values.email.trim() || !EMAIL_REGEX.test(values.email.trim())) {
-      validationErrors.email = t.contact.errorEmail;
+      validationErrors.email = 'Please enter a valid email address.';
     }
-    if (
-      !values.message.trim() ||
-      values.message.trim().length < LIMITS.inquiryMessageMin
-    ) {
-      validationErrors.message = t.contact.errorMessage;
+    if (!values.message.trim() || values.message.trim().length < LIMITS.inquiryMessageMin) {
+      validationErrors.message = `Please write at least ${LIMITS.inquiryMessageMin} characters.`;
     }
 
     if (Object.keys(validationErrors).length > 0) {
@@ -86,20 +74,15 @@ export default function ContactSection() {
       await submitPublicInquiry({
         name: values.name,
         email: values.email,
-        projectType: values.projectType,
+        projectType: 'Project Inquiry',
         message: values.message,
-        language: currentCode,
+        language: 'en',
       });
       setSubmitted(true);
-      setValues({
-        name: '',
-        email: '',
-        projectType: t.contact.projectTypes[0],
-        message: '',
-      });
+      setValues({ name: '', email: '', message: '' });
     } catch {
       setSubmitError(
-        `Unable to send your message right now. Please email ${profile.email} directly.`,
+        `Unable to send your message right now. Please email ${contactEmail} directly.`,
       );
     } finally {
       setSubmitting(false);
@@ -110,172 +93,100 @@ export default function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-surface py-16 sm:py-24"
+      className="relative overflow-x-clip border-t border-white/15 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14 items-start">
-          {/* Left 5 Columns: Direct Contact Info + Socials */}
+      <div className="relative z-10 mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14">
+          {/* Left 5 Columns: Direct Invitation & Single Clear Email Action */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.48, ease: EASE_SMOOTH }}
             className="lg:col-span-5"
           >
-            <p className="inline-flex items-center gap-2 text-sm font-bold text-crimson">
-              <span className="h-0.5 w-6 rounded-full bg-crimson" aria-hidden="true" />
-              {t.contact.eyebrow}
+            <p className="font-mono text-xs font-medium tracking-wide text-white/80">
+              Start a Conversation
             </p>
             <h2
               id="contact-heading"
-              className="mt-3 text-3xl font-extrabold tracking-tight text-navy sm:text-4xl"
+              className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.1]"
             >
-              {t.contact.heading}
+              Let&apos;s build something remarkable.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-text-secondary">
-              {t.contact.description}
+            <p className="mt-4 text-base leading-relaxed text-white/82">
+              Open for modern web platforms, AI-driven applications, and bespoke digital
+              products. Reach out directly by email or send a brief note.
             </p>
 
-            <div className="mt-8 space-y-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
-                href={`mailto:${profile.email}`}
-                className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-slate-band p-4 transition-colors hover:border-crimson/40 hover:bg-surface"
+                href={`mailto:${contactEmail}`}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-[#061B49] shadow-[0_14px_34px_-12px_rgba(4,14,38,0.5)] transition-transform duration-150 hover:-translate-y-0.5 hover:bg-white/92"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-text-muted">{t.contact.emailLabel}</p>
-                  <p className="truncate text-sm font-bold text-navy">{profile.email}</p>
-                </div>
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                {contactEmail}
               </a>
 
-              <div className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-slate-band p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-text-muted">{t.contact.locationLabel}</p>
-                  <p className="text-sm font-bold text-navy">
-                    {hasCustomProfile && currentCode === 'en'
-                      ? profile.location
-                      : t.contact.locationValue}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-slate-band p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
-                  <Clock className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-text-muted">{t.contact.availabilityLabel}</p>
-                  <p className="text-sm font-bold text-navy">
-                    {hasCustomProfile && currentCode === 'en'
-                      ? profile.responseTime
-                      : t.contact.responseTime}
-                  </p>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => void handleCopyEmail()}
+                aria-label="Copy email address"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-lg border border-white/25 bg-white/[0.08] text-white transition-colors hover:border-white hover:bg-white/15 cursor-pointer"
+              >
+                {copied ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
 
-            {/* Social Links */}
-            <div className="mt-8">
-              <p className="text-xs font-bold tracking-wide text-text-muted uppercase">
-                {t.contact.connectOnline}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {profile.githubUrl && (
-                  <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub profile"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3.5 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
-                  >
-                    <Github className="h-4 w-4" aria-hidden="true" />
-                    GitHub
-                  </a>
-                )}
-                {profile.linkedinUrl && (
-                  <a
-                    href={profile.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn profile"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3.5 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
-                  >
-                    <Linkedin className="h-4 w-4" aria-hidden="true" />
-                    LinkedIn
-                  </a>
-                )}
-                {profile.dribbbleUrl && (
-                  <a
-                    href={profile.dribbbleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Dribbble profile"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-subtle bg-surface px-3.5 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
-                  >
-                    Dribbble
-                  </a>
-                )}
-              </div>
-            </div>
+            <p className="mt-6 font-mono text-xs text-white/65">
+              {profile.location} · {profile.responseTime}
+            </p>
           </motion.div>
 
-          {/* Right 7 Columns: Accessible Contact Form */}
+          {/* Right 7 Columns: Clean Frosted Glass Message Plane */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.48, delay: 0.08, ease: EASE_SMOOTH }}
             className="lg:col-span-7"
           >
-            <div className="rounded-2xl border border-border-subtle bg-slate-band p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <div className="glass-blue-plane rounded-2xl p-6 sm:p-8 lg:p-9">
               <AnimatePresence mode="wait">
                 {submitted ? (
                   <motion.div
-                    key="success-message"
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    key="success"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
                     role="status"
                     aria-live="polite"
-                    className="rounded-xl border border-border-subtle bg-surface p-8 text-center"
+                    className="py-10 text-center"
                   >
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-crimson-soft text-crimson">
-                      <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-4 text-xl font-bold text-navy">
-                      {t.contact.successTitle}
-                    </h3>
-                    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                      {t.contact.successBody}{' '}
-                      <a
-                        href={`mailto:${profile.email}`}
-                        className="font-semibold text-crimson underline underline-offset-2"
-                      >
-                        {profile.email}
-                      </a>
-                      .
+                    <CheckCircle2 className="mx-auto h-9 w-9 text-white" aria-hidden="true" />
+                    <h3 className="mt-4 text-xl font-bold text-white">Message received</h3>
+                    <p className="mt-2 text-sm text-white/80">
+                      Thank you for reaching out. I will reply at your email shortly.
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubmitted(false)}
-                      className="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-navy/20 bg-surface px-5 py-2 text-sm font-semibold text-navy transition-colors hover:bg-slate-band cursor-pointer"
+                      className="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-white/30 px-5 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#061B49] cursor-pointer"
                     >
-                      {t.contact.sendAnother}
+                      Send another message
                     </button>
                   </motion.div>
                 ) : (
                   <motion.form
-                    key="contact-form"
+                    key="form"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    onSubmit={handleSubmit}
+                    onSubmit={(e) => void handleSubmit(e)}
                     noValidate
                     className="space-y-5"
                   >
@@ -283,132 +194,86 @@ export default function ContactSection() {
                       <div>
                         <label
                           htmlFor={`${idPrefix}-name`}
-                          className="block text-sm font-semibold text-navy"
+                          className="block text-xs font-medium text-white/85"
                         >
-                          {t.contact.formName}
+                          Name
                         </label>
                         <input
                           id={`${idPrefix}-name`}
                           type="text"
-                          autoComplete="name"
                           value={values.name}
                           onChange={(e) => handleChange('name', e.target.value)}
-                          aria-invalid={Boolean(errors.name)}
-                          aria-describedby={errors.name ? `${idPrefix}-name-err` : undefined}
-                          placeholder={t.contact.formNamePlaceholder}
-                          className="mt-1.5 block min-h-[46px] w-full rounded-lg border border-border-subtle bg-surface px-4 py-2.5 text-sm text-navy placeholder:text-text-muted/70 transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20"
+                          placeholder="Your name"
+                          className="mt-1.5 block h-11 w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
                         />
                         {errors.name && (
-                          <p
-                            id={`${idPrefix}-name-err`}
-                            className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-crimson"
-                          >
-                            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{errors.name}</span>
-                          </p>
+                          <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.name}</p>
                         )}
                       </div>
 
                       <div>
                         <label
                           htmlFor={`${idPrefix}-email`}
-                          className="block text-sm font-semibold text-navy"
+                          className="block text-xs font-medium text-white/85"
                         >
-                          {t.contact.formEmail}
+                          Email
                         </label>
                         <input
                           id={`${idPrefix}-email`}
                           type="email"
-                          autoComplete="email"
                           value={values.email}
                           onChange={(e) => handleChange('email', e.target.value)}
-                          aria-invalid={Boolean(errors.email)}
-                          aria-describedby={errors.email ? `${idPrefix}-email-err` : undefined}
-                          placeholder={t.contact.formEmailPlaceholder}
-                          className="mt-1.5 block min-h-[46px] w-full rounded-lg border border-border-subtle bg-surface px-4 py-2.5 text-sm text-navy placeholder:text-text-muted/70 transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20"
+                          placeholder="you@example.com"
+                          className="mt-1.5 block h-11 w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
                         />
                         {errors.email && (
-                          <p
-                            id={`${idPrefix}-email-err`}
-                            className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-crimson"
-                          >
-                            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{errors.email}</span>
-                          </p>
+                          <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.email}</p>
                         )}
                       </div>
                     </div>
 
                     <div>
                       <label
-                        htmlFor={`${idPrefix}-project-type`}
-                        className="block text-sm font-semibold text-navy"
-                      >
-                        {t.contact.formProjectType}
-                      </label>
-                      <select
-                        id={`${idPrefix}-project-type`}
-                        value={values.projectType}
-                        onChange={(e) => handleChange('projectType', e.target.value)}
-                        className="mt-1.5 block min-h-[46px] w-full rounded-lg border border-border-subtle bg-surface px-4 py-2.5 text-sm text-navy transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20"
-                      >
-                        {t.contact.projectTypes.map((type) => (
-                          <option key={type} value={type}>
-                            {type}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
                         htmlFor={`${idPrefix}-message`}
-                        className="block text-sm font-semibold text-navy"
+                        className="block text-xs font-medium text-white/85"
                       >
-                        {t.contact.formMessage}
+                        Project brief
                       </label>
                       <textarea
                         id={`${idPrefix}-message`}
                         rows={4}
                         value={values.message}
                         onChange={(e) => handleChange('message', e.target.value)}
-                        aria-invalid={Boolean(errors.message)}
-                        aria-describedby={errors.message ? `${idPrefix}-msg-err` : undefined}
-                        placeholder={t.contact.formMessagePlaceholder}
-                        className="mt-1.5 block w-full rounded-lg border border-border-subtle bg-surface px-4 py-3 text-sm text-navy placeholder:text-text-muted/70 transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20"
+                        placeholder="Share what you are building, goals, and timeline..."
+                        className="mt-1.5 block w-full rounded-lg border border-white/20 bg-white/[0.08] px-3.5 py-3 text-sm text-white placeholder:text-white/45 transition-colors focus:border-white focus:bg-white/[0.14] focus:outline-none"
                       />
                       {errors.message && (
-                        <p
-                          id={`${idPrefix}-msg-err`}
-                          className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-crimson"
-                        >
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>{errors.message}</span>
-                        </p>
+                        <p className="mt-1.5 font-mono text-xs text-[#FFD6DE]">{errors.message}</p>
                       )}
                     </div>
 
                     {submitError && (
-                      <p
-                        role="alert"
-                        className="flex items-center gap-2 rounded-lg border border-crimson/30 bg-crimson-soft px-3.5 py-2.5 text-xs font-semibold text-crimson"
-                      >
-                        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{submitError}</span>
+                      <p role="alert" className="font-mono text-xs text-[#FFD6DE]">
+                        {submitError}
                       </p>
                     )}
 
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-crimson px-7 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-crimson-hover hover:shadow-md disabled:opacity-60 sm:w-auto cursor-pointer disabled:cursor-not-allowed"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#C41634] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#A3122B] disabled:opacity-65 cursor-pointer sm:w-auto"
                     >
                       {submitting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          Sending...
+                        </>
                       ) : (
-                        <Send className="h-4 w-4" aria-hidden="true" />
+                        <>
+                          <Send className="h-4 w-4" aria-hidden="true" />
+                          Send message
+                        </>
                       )}
-                      {submitting ? 'Sending...' : t.contact.submitButton}
                     </button>
                   </motion.form>
                 )}

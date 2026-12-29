@@ -152,10 +152,21 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Run startup Firestore connection test and load public portfolio data once
+  // Run startup Firestore connection test and load public portfolio data only when reachable
   useEffect(() => {
-    void testConnection();
-    void refreshSiteData(false);
+    let active = true;
+    void (async () => {
+      const reachable = await testConnection();
+      if (!active) return;
+      if (reachable) {
+        await refreshSiteData(false);
+      } else {
+        setDataLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [refreshSiteData]);
 
   // Sync document <title> and meta description if admin customized settings
