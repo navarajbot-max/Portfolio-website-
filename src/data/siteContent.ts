@@ -81,7 +81,7 @@ export const PROFILE = {
   headshotSrc: '',
   headshotAlt: 'Navaraj Bot profile portrait',
   headshotHint: 'Upload your photo',
-  email: 'navrajbot@gmail.com',
+  email: '',
   location: 'Kathmandu, Nepal · Available Worldwide',
   availability: 'Open for select AI & web engineering engagements',
   responseTime: 'Replies within 1 business day',
@@ -90,6 +90,9 @@ export const PROFILE = {
     linkedin: 'https://linkedin.com/in/navarajbot',
     x: 'https://x.com/navarajbot',
     dribbble: 'https://dribbble.com/navarajbot',
+    youtube: 'https://youtube.com/@navarajbot',
+    instagram: 'https://instagram.com/navarajbot',
+    facebook: 'https://facebook.com/navarajbot',
   },
 };
 
@@ -98,9 +101,9 @@ export const PROFILE = {
  * -------------------------------------------------------------------------- */
 export const IMPACT_STATS: StatItem[] = [
   {
-    value: '40+',
+    value: '25+',
     label: 'Projects Shipped',
-    detail: 'Web apps, mobile apps & AI tools',
+    detail: 'Web apps, mobile apps & AI systems',
   },
   {
     value: '99.98%',
@@ -108,9 +111,9 @@ export const IMPACT_STATS: StatItem[] = [
     detail: 'Across production deployments',
   },
   {
-    value: '<120ms',
+    value: '<50ms',
     label: 'Response Speed',
-    detail: 'Median global API latency',
+    detail: 'Median global edge latency',
   },
   {
     value: '98%',
@@ -130,9 +133,9 @@ export const ABOUT_CONTENT = {
     'From responsive business websites and mobile applications to smart workflow integrations, my focus is simple: deliver clean, dependable, user-friendly products that solve real problems and delight every visitor.',
   ],
   highlights: [
-    'Modern websites & mobile apps built rapidly with AI-assisted workflows',
-    'Strong focus on clean design, usability, and customer satisfaction',
-    'Built-in SEO, mobile responsiveness, and multi-language readiness',
+    'Modern Web & Mobile Apps',
+    'Focus on Clean Design',
+    'Built-in SEO',
   ],
 };
 
@@ -463,7 +466,7 @@ export const ASSISTANT_TOPICS: AssistantTopic[] = [
     chipLabel: 'How to Contact',
     keywords: ['contact', 'email', 'reach', 'message', 'linkedin', 'github', 'talk'],
     reply:
-      'You can email Navaraj directly at navrajbot@gmail.com or submit your project details using the contact form below—include your project type and target timeline for the fastest response.',
+      'Submit your project details using the contact form below—include your project type and target timeline for the fastest response.',
     jumpTarget: 'contact',
     jumpLabel: 'Go to Contact Form',
   },

@@ -2,68 +2,68 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Typography: Inter / Helvetica for headings & UI + JetBrains Mono for technical content */
-  --font-sans: "Inter", "Helvetica Neue", Helvetica, "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", "Helvetica Neue", Helvetica, "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  /* Typography: Plus Jakarta Sans & Inter for headings/body + JetBrains Mono for data/code */
+  --font-sans: "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Nepal Flag Inspired Core Palette: Deep Crimson Red, Deep Blue, Pure White */
-  --color-crimson-bg: #7a0b20;
-  --color-crimson-deep: #5a0616;
-  --color-crimson-mid: #961028;
-  --color-crimson-bright: #c41634;
-  --color-nepal-crimson: #c41634;
-  --color-nepal-crimson-dark: #8f0e25;
-  --color-nepal-crimson-soft: #fce8ec;
+  /* Strict Nepali Flag Palette: Clean White, Off-White (#F8FAFC), Crimson Red (#DC143C), Deep Blue (#003893) */
+  --color-nepal-white: #ffffff;
+  --color-nepal-surface: #f8fafc;
+  --color-nepal-crimson: #dc143c;
+  --color-nepal-crimson-dark: #b01030;
+  --color-nepal-crimson-soft: #fdf0f3;
 
-  --color-nepal-blue: #061b49;
-  --color-nepal-blue-mid: #0c2c70;
-  --color-nepal-blue-bright: #1846a8;
-  --color-nepal-blue-soft: #e8eefb;
+  --color-nepal-blue: #003893;
+  --color-nepal-blue-dark: #002769;
+  --color-nepal-blue-mid: #1a4ea6;
+  --color-nepal-blue-soft: #edf2fb;
 
-  /* Harmonized semantic aliases (preserving compatibility with Admin Panel & modals) */
-  --color-himalaya-navy: #061b49;
-  --color-himalaya-mid: #0c2c70;
-  --color-himalaya-sky: #8eb4f0;
-  --color-emerald-deep: #061b49;
-  --color-emerald-rich: #0c2c70;
-  --color-emerald-dark: #041232;
-  --color-espresso: #061b49;
-  --color-espresso-soft: #1a3366;
-  --color-gold: #c41634;
-  --color-gold-btn: #c41634;
-  --color-gold-hover: #961028;
-  --color-gold-light: #ffd5dc;
-  --color-gold-soft: #fce8ec;
+  /* Harmonized semantic aliases (preserving compatibility with Admin Panel & CaseStudyModal) */
+  --color-crimson-bg: #dc143c;
+  --color-crimson-deep: #b01030;
+  --color-crimson-mid: #dc143c;
+  --color-crimson-bright: #dc143c;
+  --color-himalaya-navy: #003893;
+  --color-himalaya-mid: #1a4ea6;
+  --color-himalaya-sky: #4e7fd1;
+  --color-emerald-deep: #003893;
+  --color-emerald-rich: #1a4ea6;
+  --color-emerald-dark: #002769;
+  --color-espresso: #0f172a;
+  --color-espresso-soft: #334155;
+  --color-gold: #dc143c;
+  --color-gold-btn: #dc143c;
+  --color-gold-hover: #b01030;
+  --color-gold-light: #f8ccd6;
+  --color-gold-soft: #fdf0f3;
 
-  --color-navy: #061b49;
-  --color-navy-light: #0c2c70;
-  --color-navy-muted: #041232;
-  --color-crimson: #c41634;
-  --color-crimson-hover: #961028;
-  --color-crimson-soft: #fce8ec;
+  --color-navy: #003893;
+  --color-navy-light: #1a4ea6;
+  --color-navy-muted: #002769;
+  --color-crimson: #dc143c;
+  --color-crimson-hover: #b01030;
+  --color-crimson-soft: #fdf0f3;
   --color-crimson-text-on-dark: #ffd6de;
 
-  /* Light modal / white structural sheet tokens (high contrast on Deep Blue typography) */
+  /* Crisp Light Surface & High-Contrast Slate Text Tokens */
   --color-surface: #ffffff;
-  --color-slate-band: #f3f6fc;
-  --color-border-subtle: #d6e0f0;
-  --color-text-primary: #061b49;
-  --color-text-secondary: #2e4268;
-  --color-text-muted: #4e6287;
+  --color-slate-band: #f8fafc;
+  --color-border-subtle: rgba(0, 56, 147, 0.14);
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #0f172a;
+  --color-text-muted: #475569;
 
-  --shadow-glass: 0 24px 60px -20px rgba(4, 14, 38, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --shadow-glass-soft: 0 14px 36px -16px rgba(4, 14, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  --shadow-card: 0 10px 30px -16px rgba(4, 14, 38, 0.45);
-  --shadow-card-hover: 0 20px 44px -18px rgba(4, 14, 38, 0.62);
-  --shadow-floating: 0 20px 48px -12px rgba(4, 14, 38, 0.58);
+  --shadow-card: 0 10px 28px -18px rgba(0, 56, 147, 0.2);
+  --shadow-card-hover: 0 18px 40px -18px rgba(0, 56, 147, 0.28);
+  --shadow-cta: 0 10px 24px -10px rgba(220, 20, 60, 0.45);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-crimson-deep);
-    color: #ffffff;
+    background-color: #ffffff;
+    color: #0f172a;
     font-family: var(--font-sans);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -73,14 +73,8 @@
   body {
     overflow-x: clip;
     min-height: 100vh;
-    background: linear-gradient(
-      172deg,
-      #5a0616 0%,
-      #7a0b20 34%,
-      #8b0e25 64%,
-      #590616 100%
-    );
-    color: #ffffff;
+    background-color: #ffffff;
+    color: #0f172a;
     line-height: 1.6;
   }
 
@@ -88,14 +82,15 @@
     font-family: var(--font-display);
     text-wrap: balance;
     letter-spacing: -0.025em;
+    color: #003893;
   }
 
   section[id] {
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: 4.75rem;
   }
 
   :focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #dc143c;
     outline-offset: 2px;
   }
 }
@@ -110,9 +105,8 @@
   left: 1rem;
   z-index: 100;
   padding: 0.625rem 1rem;
-  background-color: #061b49;
+  background-color: #003893;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: 0.5rem;
@@ -122,68 +116,10 @@
   top: 1rem;
 }
 
-/* Signature Nepal Crimson-Blue-White Glassmorphic Surface Utilities */
-.glass-plane {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.13) 0%,
-    rgba(255, 255, 255, 0.055) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-glass-soft);
-}
-
-.glass-plane-strong {
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(6, 27, 73, 0.38) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: var(--shadow-glass);
-}
-
-.glass-blue-plane {
-  background: linear-gradient(
-    150deg,
-    rgba(6, 27, 73, 0.88) 0%,
-    rgba(12, 44, 112, 0.78) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: var(--shadow-glass);
-}
-
-.glass-white-slab {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(6, 27, 73, 0.14);
-  color: #061b49;
-  box-shadow: 0 24px 64px -22px rgba(4, 14, 38, 0.55);
-}
-
-/* High-Tech Minimalist Hairline & Ribbon Utilities */
-.ribbon-hairline {
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.ribbon-surface-tint {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 27, 73, 0.42) 0%,
-    rgba(6, 27, 73, 0.18) 100%
-  );
-}
-
-.neural-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Subtle Architectural Dot Field on Pure White Canvas */
+.minimal-dot-grid {
+  background-image: radial-gradient(rgba(0, 56, 147, 0.085) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 /* Live GitHub Recent Commits Marquee Ticker */
@@ -208,27 +144,6 @@
   animation-play-state: paused;
 }
 
-/* Subtle Floating Button Depth */
-@keyframes assistantFloatCalm {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.assistant-float {
-  animation: assistantFloatCalm 4s ease-in-out infinite;
-}
-
-/* Subtle Hero Halo */
-.hero-halo {
-  background:
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), transparent 55%),
-    radial-gradient(circle at 75% 75%, rgba(6, 27, 73, 0.55), transparent 60%);
-}
-
 /* Footer Credit Underline */
 .footer-author-shimmer {
   position: relative;
@@ -243,10 +158,10 @@
   right: 0;
   bottom: 0;
   height: 1.5px;
-  background: linear-gradient(90deg, #c41634, #ffffff, #4a7be0);
+  background: linear-gradient(90deg, #dc143c, #ffffff, #6f9cf0);
   transform: scaleX(0.35);
   transform-origin: left center;
-  opacity: 0.78;
+  opacity: 0.82;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
 }
 
@@ -261,8 +176,7 @@
     scroll-behavior: auto;
   }
 
-  .github-ticker-track,
-  .assistant-float {
+  .github-ticker-track {
     animation: none;
   }
 

@@ -60,6 +60,9 @@ export interface SiteProfileData {
   linkedinUrl: string;
   xUrl: string;
   dribbbleUrl: string;
+  youtubeUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
 }
 
 export interface SiteAboutData {
@@ -195,6 +198,9 @@ export const DEFAULT_PROFILE_DATA: SiteProfileData = {
   linkedinUrl: PROFILE.socials.linkedin,
   xUrl: PROFILE.socials.x,
   dribbbleUrl: PROFILE.socials.dribbble,
+  youtubeUrl: PROFILE.socials.youtube,
+  instagramUrl: PROFILE.socials.instagram,
+  facebookUrl: PROFILE.socials.facebook,
 };
 
 export const DEFAULT_ABOUT_DATA: SiteAboutData = {
@@ -217,7 +223,7 @@ export const DEFAULT_SETTINGS_DATA: SiteSettingsData = {
   assistantGreeting:
     "Hi! I'm Navaraj's AI Assistant. Ask about services, projects, availability, or how to get in touch.",
   assistantFallback:
-    'Thanks for your question! For project-specific details, please use the contact form below or email navrajbot@gmail.com.',
+    'Thanks for your question! For project-specific details, please use the contact form below.',
   footerTagline:
     'AI Software Engineer & Web Developer crafting modern, reliable web and mobile experiences.',
 };
@@ -296,6 +302,9 @@ export async function fetchPublicPortfolioData(includeUnpublished = false) {
       linkedinUrl: sanitizeSafeUrl(String(d.linkedinUrl ?? DEFAULT_PROFILE_DATA.linkedinUrl)),
       xUrl: sanitizeSafeUrl(String(d.xUrl ?? DEFAULT_PROFILE_DATA.xUrl)),
       dribbbleUrl: sanitizeSafeUrl(String(d.dribbbleUrl ?? DEFAULT_PROFILE_DATA.dribbbleUrl)),
+      youtubeUrl: sanitizeSafeUrl(String(d.youtubeUrl ?? DEFAULT_PROFILE_DATA.youtubeUrl)),
+      instagramUrl: sanitizeSafeUrl(String(d.instagramUrl ?? DEFAULT_PROFILE_DATA.instagramUrl)),
+      facebookUrl: sanitizeSafeUrl(String(d.facebookUrl ?? DEFAULT_PROFILE_DATA.facebookUrl)),
     };
   }
 
@@ -441,6 +450,9 @@ export async function saveProfile(data: SiteProfileData): Promise<void> {
       linkedinUrl: sanitizeSafeUrl(data.linkedinUrl),
       xUrl: sanitizeSafeUrl(data.xUrl),
       dribbbleUrl: sanitizeSafeUrl(data.dribbbleUrl),
+      youtubeUrl: sanitizeSafeUrl(data.youtubeUrl),
+      instagramUrl: sanitizeSafeUrl(data.instagramUrl),
+      facebookUrl: sanitizeSafeUrl(data.facebookUrl),
       updatedAt: serverTimestamp(),
       updatedBy: currentUid(),
     });

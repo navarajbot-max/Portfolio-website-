@@ -32,87 +32,79 @@ export default function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative z-10 overflow-x-clip py-20 sm:py-28"
+      className="relative z-10 overflow-x-clip border-t border-[#003893]/10 bg-[#F8FAFC]/65 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[1240px] pl-12 pr-5 sm:pl-14 sm:pr-6 lg:px-8">
-        {/* Section Anchor Row Connected to the Continuous Ribbon */}
-        <div className="relative grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="mx-auto max-w-[1200px] pl-12 pr-5 sm:pl-14 sm:pr-6 lg:px-8">
+        <div className="relative">
+          {/* Ribbon Anchor */}
           <span
             data-ribbon-anchor="about"
+            data-scroll-anchor="about"
             aria-hidden="true"
-            className="pointer-events-none absolute top-4 -left-[34px] h-4 w-4 shrink-0 sm:-left-[42px] lg:hidden"
+            className="pointer-events-none absolute top-3 -left-[34px] h-4 w-4 shrink-0 sm:-left-[42px] lg:top-1/2 lg:-left-10 lg:-translate-y-1/2"
           />
 
-          <div className="hidden lg:flex lg:col-span-1 lg:items-center lg:justify-start">
-            <span
-              data-ribbon-anchor="about"
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0"
-            />
-          </div>
-
-          <div className="lg:col-span-11">
-            <p className="font-mono text-xs font-medium tracking-wide text-white/78">
-              {about.eyebrow}
-            </p>
-            <h2
-              id="about-heading"
-              className="mt-2.5 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-4xl"
-            >
-              {about.heading}
-            </h2>
-          </div>
+          <p className="font-mono text-xs font-semibold tracking-wide text-[#DC143C]">
+            {about.eyebrow}
+          </p>
+          <h2
+            id="about-heading"
+            className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight text-[#003893] sm:text-4xl"
+          >
+            {about.heading}
+          </h2>
         </div>
 
-        {/* Open Two-Column Narrative & Experience Node List (Directly on Crimson Canvas) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.48, ease: EASE_SMOOTH }}
-          className="mt-10 grid grid-cols-1 gap-10 border-t border-white/18 pt-10 lg:grid-cols-12 lg:gap-14"
+          className="mt-10 grid grid-cols-1 gap-10 border-t border-[#003893]/12 pt-10 lg:grid-cols-12 lg:gap-14"
         >
           <div className="lg:col-span-6">
-            <div className="space-y-4 text-base leading-relaxed text-white/86">
+            <div className="space-y-4 text-base leading-relaxed text-[#0F172A]">
               {about.paragraphs.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 border-t border-white/16 pt-6 sm:grid-cols-3">
-              {about.highlights.slice(0, 3).map((highlight, idx) => (
-                <div key={`${highlight}-${idx}`}>
-                  <p className="font-mono text-xs font-semibold text-[#FFD6DE] tabular-nums">
+            <div className="mt-8 grid grid-cols-1 gap-5 border-t border-[#003893]/12 pt-6 sm:grid-cols-3">
+              {[
+                'Modern Web & Mobile Apps',
+                'Focus on Clean Design',
+                'Built-in SEO',
+              ].map((pillar, idx) => (
+                <div key={pillar}>
+                  <p className="font-mono text-xs font-semibold text-[#DC143C] tabular-nums">
                     0{idx + 1}
                   </p>
-                  <p className="mt-1.5 text-sm font-medium leading-snug text-white">
-                    {highlight}
+                  <p className="mt-1.5 text-sm font-semibold leading-snug text-[#0F172A]">
+                    {pillar}
                   </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Connected Experience Nodes */}
+          {/* Connected Experience & Education */}
           <div className="lg:col-span-6">
-            <p className="font-mono text-xs font-medium tracking-wide text-white/75">
-              Experience &amp; Journey
+            <p className="font-mono text-xs font-semibold tracking-wide text-[#003893]">
+              Experience &amp; Philosophy
             </p>
             <div className="mt-5 space-y-6">
-              {EXPERIENCE_NODES.map((item, idx) => (
+              {EXPERIENCE_NODES.map((item) => (
                 <div
                   key={item.role}
-                  className={`border-b border-white/14 pb-5 last:border-b-0 last:pb-0 ${
-                    idx === 0 ? 'pt-0' : ''
-                  }`}
+                  className="border-b border-[#003893]/12 pb-5 last:border-b-0 last:pb-0"
                 >
-                  <p className="font-mono text-xs font-semibold text-[#FFD6DE] tabular-nums">
+                  <p className="font-mono text-xs font-semibold text-[#DC143C] tabular-nums">
                     {item.period}
                   </p>
-                  <h3 className="mt-1.5 text-lg font-bold tracking-tight text-white">
+                  <h3 className="mt-1.5 text-lg font-bold tracking-tight text-[#003893]">
                     {item.role}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/80">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
                     {item.detail}
                   </p>
                 </div>
@@ -121,7 +113,6 @@ export default function AboutSection() {
           </div>
         </motion.div>
 
-        {/* Live GitHub Activity Ticker Integrated in Matching Deep Navy Band */}
         <GitHubActivityTicker />
       </div>
     </section>

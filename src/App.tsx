@@ -7,41 +7,31 @@ import { MotionConfig } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import AboutSection from './components/AboutSection';
 import AdminPanel from './components/admin/AdminPanel';
+import AnimatedStatsSection from './components/AnimatedStatsSection';
 import CaseStudyModal from './components/CaseStudyModal';
 import ContactSection from './components/ContactSection';
-import ContinuousRibbonPath, {
-  type RibbonAnchorSpec,
-} from './components/ContinuousRibbonPath';
+import ContinuousRibbonPath from './components/ContinuousRibbonPath';
 import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import Navbar from './components/Navbar';
-import NeuralBackgroundCanvas from './components/NeuralBackgroundCanvas';
 import ProjectsSection from './components/ProjectsSection';
-import RibbonJourneySection from './components/RibbonJourneySection';
-import SkillsExplorerSection from './components/SkillsExplorerSection';
+import TechStackSection from './components/TechStackBadges';
 import { LanguageProvider } from './context/LanguageContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { type ProjectCaseStudy } from './data/siteContent';
 
-const SECTION_IDS = ['top', 'pathway', 'skills', 'projects', 'about', 'contact'];
-
-const RIBBON_ANCHORS: readonly RibbonAnchorSpec[] = [
-  { id: 'origin', label: 'Profile' },
-  { id: 'arch-01', label: 'Interface' },
-  { id: 'arch-02', label: 'AI Orchestration' },
-  { id: 'arch-03', label: 'Data & APIs' },
-  { id: 'arch-04', label: 'Delivery' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Work' },
-  { id: 'about', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
-];
+const SECTION_IDS = ['top', 'stack', 'stats', 'projects', 'about', 'contact'];
 
 function PortfolioShell() {
   const { settings } = useSiteData();
-  const mainRef = useRef<HTMLElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const outcomesRef = useRef<HTMLDivElement>(null);
+  const techStackRef = useRef<HTMLDivElement>(null);
+  const projectsRef = useRef<HTMLDivElement>(null);
+  const aboutContactRef = useRef<HTMLDivElement>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
   const [activeSection, setActiveSection] = useState<string>('');
   const [adminOpen, setAdminOpen] = useState<boolean>(
@@ -103,34 +93,59 @@ function PortfolioShell() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-white">
-      <NeuralBackgroundCanvas />
+    <div className="relative min-h-screen overflow-x-clip bg-white text-[#003893]">
+      {/* Subtle Architectural Dot Field on Pure White Canvas */}
+      <div
+        aria-hidden="true"
+        className="minimal-dot-grid pointer-events-none fixed inset-0 z-0 opacity-65"
+      />
 
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       {settings.showAnnouncement && settings.announcementText && (
-        <div className="relative z-40 border-b border-white/15 bg-[#061B49] px-4 py-2 text-center text-xs font-medium text-white">
+        <div className="relative z-40 border-b border-white/15 bg-[#003893] px-4 py-2 text-center text-xs font-medium text-white">
           {settings.announcementText}
         </div>
       )}
 
       <Navbar activeSection={activeSection} />
 
-      <main ref={mainRef} id="main-content" className="relative z-10 overflow-x-clip">
-        {/* Continuous Avatar-Origin Scroll-Driven SVG Ribbon Connecting Every Node */}
-        <ContinuousRibbonPath containerRef={mainRef} anchors={RIBBON_ANCHORS} />
+      <div ref={pageRef} className="relative z-10 overflow-x-clip">
+        {/* Left-Side Smooth Bézier SVG Cascade (strictly behind content, z-0) */}
+        <ContinuousRibbonPath
+          containerRef={pageRef}
+          sectionRefs={{
+            heroRef,
+            techStackRef,
+            outcomesRef,
+            projectsRef,
+            aboutContactRef,
+          }}
+        />
 
-        <Hero />
-        <RibbonJourneySection />
-        <SkillsExplorerSection />
-        <ProjectsSection onSelectProject={setSelectedProject} />
-        <AboutSection />
-        <ContactSection />
-      </main>
+        <main id="main-content" className="relative z-10">
+          <div ref={heroRef}>
+            <Hero />
+          </div>
+          <div ref={techStackRef}>
+            <TechStackSection />
+          </div>
+          <div ref={outcomesRef}>
+            <AnimatedStatsSection />
+          </div>
+          <div ref={projectsRef}>
+            <ProjectsSection onSelectProject={setSelectedProject} />
+          </div>
+          <div ref={aboutContactRef}>
+            <AboutSection />
+            <ContactSection />
+          </div>
+        </main>
 
-      <Footer onOpenAdmin={handleOpenAdmin} />
+        <Footer onOpenAdmin={handleOpenAdmin} />
+      </div>
 
       <CaseStudyModal
         project={selectedProject}

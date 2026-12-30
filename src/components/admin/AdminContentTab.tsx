@@ -84,6 +84,9 @@ export default function AdminContentTab() {
       profileDraft.linkedinUrl,
       profileDraft.xUrl,
       profileDraft.dribbbleUrl,
+      profileDraft.youtubeUrl,
+      profileDraft.instagramUrl,
+      profileDraft.facebookUrl,
     ];
     if (urls.some((u) => !isSafeUrl(u))) {
       setFeedback({
@@ -460,6 +463,39 @@ export default function AdminContentTab() {
                 value={profileDraft.dribbbleUrl}
                 onChange={(e) =>
                   setProfileDraft({ ...profileDraft, dribbbleUrl: e.target.value })
+                }
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <FieldLabel htmlFor="prof-yt" label="YouTube URL" />
+              <input
+                id="prof-yt"
+                value={profileDraft.youtubeUrl}
+                onChange={(e) =>
+                  setProfileDraft({ ...profileDraft, youtubeUrl: e.target.value })
+                }
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <FieldLabel htmlFor="prof-ig" label="Instagram URL" />
+              <input
+                id="prof-ig"
+                value={profileDraft.instagramUrl}
+                onChange={(e) =>
+                  setProfileDraft({ ...profileDraft, instagramUrl: e.target.value })
+                }
+                className={INPUT_CLS}
+              />
+            </div>
+            <div>
+              <FieldLabel htmlFor="prof-fb" label="Facebook URL" />
+              <input
+                id="prof-fb"
+                value={profileDraft.facebookUrl}
+                onChange={(e) =>
+                  setProfileDraft({ ...profileDraft, facebookUrl: e.target.value })
                 }
                 className={INPUT_CLS}
               />

@@ -87,10 +87,10 @@ function buildHeatmapWeeks(dailyCounts: Record<string, number>, weeks = 12) {
 }
 
 function intensityClass(count: number): string {
-  if (count <= 0) return 'bg-white/12';
-  if (count === 1) return 'bg-white/35';
-  if (count <= 3) return 'bg-white/70';
-  return 'bg-[#C41634]';
+  if (count <= 0) return 'bg-[#003893]/8';
+  if (count === 1) return 'bg-[#003893]/30';
+  if (count <= 3) return 'bg-[#003893]/70';
+  return 'bg-[#DC143C]';
 }
 
 export default function GitHubActivityTicker() {
@@ -158,24 +158,24 @@ export default function GitHubActivityTicker() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, delay: 0.08, ease: EASE_SMOOTH }}
-      className="mt-12 overflow-hidden rounded-xl border border-white/15 bg-[#061B49]/72 text-white backdrop-blur-sm"
+      className="mt-12 overflow-hidden rounded-xl border border-[#003893]/16 bg-white text-[#003893] shadow-[0_10px_28px_-20px_rgba(0,56,147,0.22)]"
     >
       <div className="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:justify-between lg:p-7">
         <div className="flex items-center gap-3.5">
-          <Github className="h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+          <Github className="h-5 w-5 shrink-0 text-[#003893]" aria-hidden="true" />
           <div>
-            <h3 className="text-base font-bold tracking-tight text-white">
+            <h3 className="text-base font-bold tracking-tight text-[#003893]">
               Live GitHub Activity
             </h3>
-            <p className="font-mono text-xs text-white/70">@{username}</p>
+            <p className="font-mono text-xs text-[#52658A]">@{username}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
           {statItems.map((item) => (
             <div key={item.label}>
-              <p className="font-mono text-[11px] text-white/65">{item.label}</p>
-              <p className="mt-0.5 font-mono text-lg font-semibold text-white tabular-nums">
+              <p className="font-mono text-[11px] text-[#52658A]">{item.label}</p>
+              <p className="mt-0.5 font-mono text-lg font-semibold text-[#003893] tabular-nums">
                 {loading ? '…' : item.value}
               </p>
             </div>
@@ -186,7 +186,7 @@ export default function GitHubActivityTicker() {
           href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/[0.08] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:bg-white hover:text-[#061B49]"
+          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#003893]/25 bg-white px-4 py-2 text-xs font-semibold text-[#003893] whitespace-nowrap transition-colors hover:border-[#003893] hover:bg-[#003893] hover:text-white"
         >
           View GitHub
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -194,7 +194,7 @@ export default function GitHubActivityTicker() {
       </div>
 
       {/* 12-Week Public Activity Strip */}
-      <div className="border-t border-white/12 px-6 py-4 lg:px-7">
+      <div className="border-t border-[#003893]/10 px-6 py-4 lg:px-7">
         <div
           aria-label="GitHub public event activity grid"
           className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1 sm:gap-1.5"
@@ -204,7 +204,7 @@ export default function GitHubActivityTicker() {
               key={cell.key}
               title={cell.label}
               className={`h-3 w-3 rounded-[3px] sm:h-3.5 sm:w-3.5 ${
-                loading ? 'bg-white/12' : intensityClass(safeCount(cell.count))
+                loading ? 'bg-[#003893]/8' : intensityClass(safeCount(cell.count))
               }`}
             />
           ))}
@@ -212,15 +212,15 @@ export default function GitHubActivityTicker() {
       </div>
 
       {/* Recent Commits Ticker */}
-      <div className="border-t border-white/12 bg-[#041232]/55">
+      <div className="border-t border-[#003893]/10 bg-[#F7F9FC]">
         {loading ? (
-          <div className="flex items-center gap-2.5 px-6 py-3 font-mono text-xs text-white/70">
+          <div className="flex items-center gap-2.5 px-6 py-3 font-mono text-xs text-[#52658A]">
             <GitCommitHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Loading recent public commits...</span>
           </div>
         ) : commits.length > 0 ? (
           <div className="github-ticker-viewport relative flex items-center overflow-hidden">
-            <div className="relative z-10 shrink-0 border-r border-white/12 bg-[#041232] px-4 py-3 font-mono text-[11px] font-medium text-white/80">
+            <div className="relative z-10 shrink-0 border-r border-[#003893]/12 bg-[#003893] px-4 py-3 font-mono text-[11px] font-medium text-white">
               Commits
             </div>
             <div className="min-w-0 flex-1 overflow-hidden py-2.5">
@@ -234,11 +234,11 @@ export default function GitHubActivityTicker() {
                     href={commit.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-2 font-mono text-xs text-white/85 transition-colors hover:text-white"
+                    className="inline-flex shrink-0 items-center gap-2 font-mono text-xs text-[#003893] transition-colors hover:text-[#DC143C]"
                   >
-                    <span className="text-[#FFD6DE]">{commit.shortSha}</span>
+                    <span className="font-semibold text-[#DC143C]">{commit.shortSha}</span>
                     <span className="max-w-[240px] truncate">{commit.message}</span>
-                    <span className="text-white/55">
+                    <span className="text-[#52658A]">
                       {commit.repo} · {formatRelativeDate(commit.date)}
                     </span>
                   </a>
@@ -247,7 +247,7 @@ export default function GitHubActivityTicker() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 px-6 py-3 font-mono text-xs text-white/70">
+          <div className="flex items-center gap-2.5 px-6 py-3 font-mono text-xs text-[#52658A]">
             <GitCommitHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {unavailable
